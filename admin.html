@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>E.D.I.T.H 관리</title>
+<style>
+body{margin:0;font-family:Inter,'Noto Sans KR',sans-serif;color:#1a1a1a;background:#f4f6f9}
+.w{max-width:820px;margin:40px auto;padding:0 20px}
+h1{color:#1F3A68;font-size:28px;margin:0 0 6px}
+.c{background:#fff;border:1px solid #d5dae3;padding:22px 24px;margin-top:18px}
+.c h2{font-size:18px;margin:0 0 8px}.c p{margin:6px 0;color:#555;font-size:14.5px;line-height:1.6}
+button,label.b{display:inline-block;border:2px solid #1F3A68;background:#1F3A68;color:#fff;font:inherit;font-size:15px;font-weight:600;padding:10px 20px;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.4;cursor:default}
+input[type=file]{display:none}
+.bar{height:12px;background:#e3e7ee;margin-top:14px}.bar i{display:block;height:100%;background:#1F3A68;width:0}
+.log{font:12.5px/1.5 ui-monospace,monospace;background:#0f1b30;color:#cfe0ff;padding:12px;height:220px;overflow:auto;margin-top:12px;white-space:pre-wrap}
+.big{font-size:16px;font-weight:600;margin-top:10px}
+.pct{font-size:30px;font-weight:700;color:#1F3A68;margin-top:12px}
+.bar{height:16px;border-radius:8px;overflow:hidden}.bar i{transition:width .3s}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>E.D.I.T.H 관리</h1>
+<div id="who">로그인 확인 중…</div>
+
+<div class="c"><h2>① 검색 데이터 올리기</h2>
+<p><b>_도구 › edith_data</b> 폴더 안의 파일을 <b>전부</b> 선택하세요 (index.json, s00~s16.json.gz).</p>
+<label class="b" id="l1">파일 선택<input type="file" id="f1" multiple accept=".json,.gz"></label>
+<div class="pct" id="p1"></div><div class="bar"><i id="pb1"></i></div><div class="big" id="s1"></div></div>
+
+<div class="c"><h2>② 족보 원본 올리기</h2>
+<p><b>기초의학 아카이빙</b> 폴더를 통째로 선택하세요. 쪽마다 그림(고화질 ②)과 글자층을 만들어 올려요.</p>
+<p>오래 걸려요 (몇 시간). 이 창을 켜 둔 채 노트북이 잠들지 않게 해 주세요. 중간에 꺼져도 다시 같은 폴더를 고르면 <b>이어서</b> 해요.</p>
+<label class="b" id="l2">폴더 선택<input type="file" id="f2" webkitdirectory directory multiple></label>
+<div class="pct" id="p2"></div><div class="bar"><i id="pb"></i></div><div class="big" id="s2"></div>
+<div class="log" id="log"></div></div>
+
+<div class="c"><h2>③ 이미지 올리기</h2>
+<p>먼저 ①에서 새 검색 데이터(figs.json.gz 포함)를 올린 뒤, <b>기초의학 아카이빙 › _그림</b> 폴더를 선택하세요. zip 안의 이미지를 꺼내 올려요.</p>
+<p>중간에 끊겨도 같은 폴더를 다시 고르면 끝난 zip은 건너뛰어요.</p>
+<label class="b" id="l3">폴더 선택<input type="file" id="f3" webkitdirectory directory multiple></label>
+<div class="pct" id="p3"></div><div class="bar"><i id="pb3"></i></div><div class="big" id="s3"></div>
+<div class="log" id="log3"></div></div>
+</div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getStorage,ref,uploadBytes,uploadBytesResumable,getBytes,getMetadata} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+import {unzipSync} from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+import {firebaseConfig,ADMIN} from './config.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+const PDFOPT={cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'};
+const WIDTH=1200,QUALITY=0.7,LEC_PAR=2;
+
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),st=getStorage(fb);
+const $=s=>document.querySelector(s);
+if(isSignInWithEmailLink(auth,location.href))signInWithEmailLink(auth,ADMIN,location.href).then(()=>history.replaceState(null,'',location.pathname));
+const log=m=>{const l=$('#log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight};
+onAuthStateChanged(auth,u=>{
+  if(!u){$('#who').innerHTML='<button id="li">관리자 메일로 로그인 링크 받기</button> <span id="lm"></span>';$('#li').onclick=async()=>{await sendSignInLinkToEmail(auth,ADMIN,{url:location.origin+location.pathname,handleCodeInApp:true});$('#lm').textContent=ADMIN+' 메일함에서 링크를 눌러 주세요'};return}
+  const ok=u.email.toLowerCase()===ADMIN.toLowerCase();
+  $('#who').innerHTML=`${u.email} ${ok?'(관리자)':'— 관리자 계정이 아니에요'}`;
+  $('#l1').style.display=$('#l2').style.display=$('#l3').style.display=ok?'':'none';
+});
+
+// ① 검색 데이터
+$('#f1').onchange=async e=>{const fs=[...e.target.files];const tot=fs.reduce((a,f)=>a+f.size,0);const sent=new Map();let n=0;
+  const show=()=>{const b=[...sent.values()].reduce((a,x)=>a+x,0),pc=tot?b/tot*100:100;$('#p1').textContent=pc.toFixed(0)+'%';$('#pb1').style.width=pc+'%';$('#s1').textContent=`${n} / ${fs.length} 파일`};
+  for(const f of fs){const gz=f.name.endsWith('.gz');
+    await new Promise((ok,no)=>{const t=uploadBytesResumable(ref(st,'data/'+f.name),f,{contentType:gz?'application/gzip':'application/json',cacheControl:gz?'private, max-age=3600':'no-cache'});
+      t.on('state_changed',x=>{sent.set(f.name,x.bytesTransferred);show()},no,ok)});
+    sent.set(f.name,f.size);n++;show()}
+  $('#s1').textContent=`완료: ${n}개 올렸어요 ✓`};
+
+// ② 원본
+const nf=s=>s.normalize('NFC').replace(/\\/g,'/');
+async function lectures(){
+  const idx=JSON.parse(new TextDecoder().decode(await getBytes(ref(st,'data/index.json'))));const out=[];
+  for(const s of idx.subs){const b=await getBytes(ref(st,'data/'+s.f));
+    const d=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    for(const l of d.lec)out.push({id:l[0],title:l[4],src:nf(l[7]),n:l[6]||1})}
+  return out}
+async function exists(path){try{await getMetadata(ref(st,path));return true}catch{return false}}
+const toBlob=c=>new Promise(ok=>c.toBlob(ok,'image/webp',QUALITY));
+const r1=x=>Math.round(x*10)/10;
+
+async function doLecture(lec,file,stat){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),...PDFOPT}).promise;
+  const pages=[],ups=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n),vp1=page.getViewport({scale:1}),vp=page.getViewport({scale:WIDTH/vp1.width});
+    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:cx,viewport:vp}).promise;
+    const blob=await toBlob(cv);if(blob.type!=='image/webp')throw new Error('이 브라우저는 webp를 못 만들어요 — 크롬이나 엣지로 열어 주세요');
+    ups.push(uploadBytes(ref(st,`pages/${lec.id}/${n}.webp`),blob,{contentType:'image/webp',cacheControl:'private, max-age=31536000'}));
+    const tc=await page.getTextContent(),items=[];
+    for(const it of tc.items){if(!it.str||!it.str.trim())continue;const tx=pdfjsLib.Util.transform(vp1.transform,it.transform);const fh=Math.hypot(tx[2],tx[3]);
+      items.push([it.str,r1(tx[4]),r1(tx[5]-fh),r1(it.width),r1(fh)])}
+    pages.push({w:r1(vp1.width),h:r1(vp1.height),items});
+    page.cleanup();stat.pages++;
+    if(ups.length>=6)await Promise.all(ups.splice(0));
+  }
+  await Promise.all(ups);
+  await uploadBytes(ref(st,`pages/${lec.id}/t.json`),new Blob([JSON.stringify({pages})]),{contentType:'application/json',cacheControl:'private, max-age=31536000'});
+  pdf.destroy();
+}
+
+$('#f2').onchange=async e=>{
+  $('#l2').style.display='none';
+  let wake=null;try{wake=await navigator.wakeLock.request('screen')}catch{}
+  log('강의 목록 불러오는 중…');
+  let lecs;try{lecs=await lectures()}catch(err){log('✗ 강의 목록을 못 불러왔어요: '+(err.code||'')+' '+(err.message||err));log('  → ①을 먼저 끝냈는지, 저장소 CORS 설정을 했는지 확인해 주세요');$('#l2').style.display='';return}
+  const files=new Map();for(const f of e.target.files){if(!/\.pdf$/i.test(f.name))continue;const segs=nf(f.webkitRelativePath).split('/');for(let i=0;i<segs.length;i++)files.set(segs.slice(i).join('/'),f)}
+  const todo=[],miss=[];for(const l of lecs){const f=files.get(l.src);f?todo.push([l,f]):miss.push(l)}
+  log(`강의 ${lecs.length}개 중 PDF 찾음 ${todo.length}개`+(miss.length?`, 못 찾음 ${miss.length}개`:''));
+  miss.slice(0,20).forEach(l=>log('  못 찾음: '+l.src));
+  const done=new Set(JSON.parse(localStorage.getItem('edith_done')||'[]'));
+  const stat={lec:0,pages:0,skip:0,fail:0,skipP:0},t0=Date.now();let i=0;
+  const totP=todo.reduce((a,[l])=>a+l.n,0);
+  const show=()=>{const k=stat.lec+stat.skip+stat.fail,doneP=Math.min(totP,stat.pages+stat.skipP),pc=totP?doneP/totP*100:100;
+    $('#p2').textContent=pc.toFixed(1)+'%';$('#pb').style.width=pc+'%';
+    const el=(Date.now()-t0)/1000,rate=stat.pages?el/stat.pages:0,left=rate*(totP-doneP);
+    const tm=left>3600?`${Math.floor(left/3600)}시간 ${Math.ceil(left%3600/60)}분`:`${Math.ceil(left/60)}분`;
+    $('#s2').textContent=`강의 ${k} / ${todo.length} · 쪽 ${doneP.toLocaleString()} / ${totP.toLocaleString()}`+(rate&&doneP<totP?` · 남은 시간 약 ${tm}`:'')};
+  show();setInterval(show,2000);
+  async function worker(){while(i<todo.length){const [l,f]=todo[i++];
+    if(done.has(l.id)||await exists(`pages/${l.id}/t.json`)){done.add(l.id);stat.skip++;stat.skipP+=l.n;show();continue}
+    try{await doLecture(l,f,stat);stat.lec++;done.add(l.id);localStorage.setItem('edith_done',JSON.stringify([...done]));log('✓ '+l.title)}
+    catch(err){stat.fail++;stat.skipP+=0;log('✗ '+l.title+' — '+(err.message||err))}
+    show()}}
+  await Promise.all(Array.from({length:LEC_PAR},worker));
+  log(`끝! 새로 ${stat.lec}개, 이미 있음 ${stat.skip}개, 실패 ${stat.fail}개`+(stat.fail?' — 폴더를 다시 고르면 실패한 것만 다시 해요':''));
+  $('#l2').style.display='';wake?.release?.();
+};
+
+// ③ 이미지
+const log3=m=>{const l=$('#log3');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight};
+$('#f3').onchange=async e=>{
+  $('#l3').style.display='none';let wake=null;try{wake=await navigator.wakeLock.request('screen')}catch{}
+  log3('이미지 목록 불러오는 중…');
+  let path2id;try{
+    const idx=JSON.parse(new TextDecoder().decode(await getBytes(ref(st,'data/index.json'))));
+    if(!idx.figs)throw new Error('검색 데이터에 이미지 정보가 없어요 — ①을 새 파일로 다시 해 주세요');
+    const src=new Map();for(const s of idx.subs){const b=await getBytes(ref(st,'data/'+s.f));
+      const d=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());for(const l of d.lec)src.set(l[0],nf(l[7]).slice(0,-4))}
+    const b=await getBytes(ref(st,'data/'+idx.figs));
+    const fz=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    path2id=new Map();for(const f of fz.figs){const base=src.get(f[1]);if(base)path2id.set(`${base}/p${String(f[2]).padStart(3,'0')}_${f[10]}.webp`,f[0])}
+  }catch(err){log3('✗ '+(err.code||'')+' '+(err.message||err));$('#l3').style.display='';return}
+  const zips=[...e.target.files].filter(f=>/\.zip$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const done=new Set(JSON.parse(localStorage.getItem('edith_figdone')||'[]'));
+  const tot=path2id.size;let up=0,skipZ=0,miss=0;const t0=Date.now();
+  const show=(extra='')=>{const pc=tot?Math.min(100,up/tot*100):100;$('#p3').textContent=pc.toFixed(1)+'%';$('#pb3').style.width=pc+'%';
+    const el=(Date.now()-t0)/1000,left=up?el/up*(tot-up):0;$('#s3').textContent=`이미지 ${up.toLocaleString()} / ${tot.toLocaleString()}`+(up&&up<tot?` · 남은 시간 약 ${Math.ceil(left/60)}분`:'')+extra};
+  log3(`zip ${zips.length}개, 올릴 이미지 ${tot.toLocaleString()}개`);
+  for(const z of zips){
+    let ents;try{ents=unzipSync(new Uint8Array(await z.arrayBuffer()),{filter:f=>f.name.endsWith('.webp')})}catch(err){log3('✗ '+z.name+' 압축 풀기 실패');continue}
+    const list=Object.entries(ents).map(([n,d])=>[path2id.get(nf(n)),d]).filter(([id])=>id!=null);
+    miss+=Object.keys(ents).length-list.length;
+    if(done.has(z.name)){up+=list.length;skipZ++;show();continue}
+    let i=0,fail=0;
+    async function w(){while(i<list.length){const [id,d]=list[i++];
+      for(let t=0;t<3;t++){try{await uploadBytes(ref(st,`figs/${id}.webp`),new Blob([d],{type:'image/webp'}),{contentType:'image/webp',cacheControl:'private, max-age=31536000'});break}
+        catch(err){if(t===2)fail++;else await new Promise(r=>setTimeout(r,2000))}}
+      up++;if(up%20===0)show()}}
+    await Promise.all(Array.from({length:8},w));show();
+    if(fail){log3(`✗ ${z.name} — ${fail}개 실패 (다시 고르면 이 zip만 다시 해요)`)}
+    else{done.add(z.name);localStorage.setItem('edith_figdone',JSON.stringify([...done]));log3(`✓ ${z.name} (${list.length}개)`)}
+  }
+  show();log3(`끝! 건너뛴 zip ${skipZ}개`+(miss?`, 목록에 없는 이미지 ${miss}개는 뺐어요`:''));
+  $('#l3').style.display='';wake?.release?.();
+};
+</script>
+</body>
+</html>

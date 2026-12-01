@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AVISN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#00205B;--kw:#2457C5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1a1a1a;font-family:Inter,'Noto Sans KR',sans-serif}
+a{color:inherit;text-decoration:none;cursor:pointer}
+k{color:var(--kw);font-weight:600}
+.hide{display:none!important}
+/* 검색창 */
+.sb{display:flex;width:760px;max-width:100%;border:2px solid var(--navy);height:60px;background:#fff}
+.sel{position:relative;width:130px;border-right:1px solid #d5dae3}
+.sel select{appearance:none;-webkit-appearance:none;border:0;background:transparent;width:100%;height:100%;padding:0 34px 0 16px;font:inherit;font-size:17px;cursor:pointer;color:#1a1a1a}
+.sel:after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:15px}
+.sb input{flex:1;border:0;outline:0;padding:0 18px;font:inherit;font-size:17px;min-width:0}
+.sb button{width:64px;border:0;background:var(--navy);display:grid;place-items:center;cursor:pointer}
+/* 메인 */
+.main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 20px}
+.logo{font-family:'Cormorant SC',serif;font-size:62px;font-weight:600;line-height:1;color:var(--navy);letter-spacing:.12em;text-align:center}
+.logo small{display:block;font-family:Inter,sans-serif;font-size:14px;font-weight:500;letter-spacing:.04em;color:#6b7a99;margin-top:6px}
+.top .l{font-family:'Cormorant SC',serif;font-weight:600;font-size:24px;letter-spacing:.12em}
+.gate p{color:#666;font-size:15px;margin:0}
+.gbtn{border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-size:17px;font-weight:600;padding:14px 28px;cursor:pointer}
+.gbtn:hover{background:var(--navy);color:#fff}
+.err{color:#c8102e;font-size:14.5px}
+.suf{display:flex;align-items:center;padding:0 16px 0 4px;font-size:17px;color:#555;white-space:nowrap}
+.out{position:fixed;right:22px;top:16px;font-size:13.5px;color:#888}
+/* 상단 바 */
+.top{background:var(--navy);padding:14px 40px;display:flex;align-items:center;gap:28px}
+.top .l{color:#fff;font-weight:700;font-size:20px;white-space:nowrap}
+.top .sb{width:640px;height:46px;border:0}
+.top .sel{width:110px}.top .sel select{font-size:15px}
+.top .sb input{font-size:16px}
+.top .out{position:static;margin-left:auto;color:#c9d3e6}
+/* 결과 */
+.wrap{max-width:1140px;margin:0 auto;padding:30px 40px 60px}
+.kw{font-size:21px;font-weight:500;padding-bottom:16px;border-bottom:2px solid #333}
+.kw k{font-size:27px;font-weight:700}.kw small{font-size:15px;color:#555}
+.tabs{display:flex;border-bottom:1px solid #ccd2dc;margin-top:18px}
+.tabs a{padding:10px 22px;font-size:16px;color:#555;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--navy);font-weight:700;border-color:var(--navy)}
+.bar{display:flex;gap:18px;align-items:center;margin:18px 0 6px;font-size:15px;color:#333;flex-wrap:wrap}
+.bar select{font:inherit;padding:6px 10px;border:1px solid #ccd2dc;background:#fff}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.box{margin-top:22px}
+.bh{font-size:22px;font-weight:700;padding-bottom:12px;border-bottom:2px solid #333;display:flex;align-items:center;gap:10px}
+.bh i{font-style:normal;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border-radius:99px;padding:2px 12px}
+.bh em{margin-left:auto;font-style:normal;font-size:14px;font-weight:500;color:var(--navy);cursor:pointer}
+.r{display:block;padding:18px 0;border-bottom:1px solid #eceef2}
+.r:hover b{text-decoration:underline}
+.t{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.t b{font-size:18.5px;font-weight:500;color:#111}
+.t span{font-size:14px;color:#777;white-space:nowrap}
+.s{font-size:15px;line-height:1.7;margin-top:6px;color:#555;word-break:break-all}
+.dz{display:block;padding:16px 0;border-bottom:1px solid #eceef2}.dz b{font-size:18.5px;font-weight:500}.dz div{font-size:14.5px;color:#666;margin-top:4px}
+.none{padding:22px 0;color:#888;font-size:15px}
+.pg{display:flex;justify-content:center;gap:6px;margin-top:30px;font-size:15px;flex-wrap:wrap}
+.pg a{min-width:34px;height:34px;padding:0 6px;display:grid;place-items:center;border:1px solid #d5dae3;color:#333}
+.pg a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gana{display:flex;flex-wrap:wrap;gap:4px;margin:18px 0 4px}
+.gana a{min-width:34px;height:32px;display:grid;place-items:center;border:1px solid #d5dae3;font-size:14.5px}
+.gana a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* 질환 페이지 */
+.dh h1{font-size:28px;margin:0 0 6px}.dh .en{color:#555;font-size:16px}
+.sec{margin-top:30px}.sec h2{font-size:19px;border-bottom:2px solid #333;padding-bottom:10px;margin:0 0 12px}
+.sum{font-size:16px;line-height:1.85;white-space:pre-wrap}
+/* 뷰어 */
+.vw{background:#E9ECF1;min-height:100vh}
+.vt{position:sticky;top:0;z-index:5}
+.top .back{color:#fff;opacity:.85;font-size:14px;white-space:nowrap}
+.eh{background:#fff;border-bottom:1px solid #d5d9e0;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.eh b{font-size:18px;font-weight:500;color:#1b1b1b}.eh span{font-size:14px;color:#777}
+.nav{font-size:13.5px;color:var(--navy);font-weight:600;background:#EEF2F8;border-radius:14px;padding:5px 12px;white-space:nowrap;user-select:none}
+.nav a{padding:0 3px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 12px}
+.pgx{position:relative;width:820px;max-width:100%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pgx img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pgx .lab{position:absolute;left:-58px;top:0;font-size:13px;color:#888}
+.tl{position:absolute;inset:0;line-height:1;overflow:hidden}
+.tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+.tl span::selection,.tl mark::selection{background:rgba(36,87,197,.3)}
+.tl mark{background:rgba(255,222,40,.5);color:transparent;border-radius:2px}
+.tl mark.cur{background:rgba(255,170,0,.6)}
+.msg{padding:60px 0;text-align:center;color:#777}
+.fbox{position:absolute;border:4px solid #FFAA00;border-radius:6px;margin:-8px;padding:8px;box-sizing:content-box;pointer-events:none;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:16px}.grid.big{grid-template-columns:repeat(4,1fr);gap:24px;margin-top:8px}
+.fc{display:block;min-width:0}.fc .im{aspect-ratio:4/3;background:#f3f5f8;border:1px solid #e3e6eb;display:grid;place-items:center;overflow:hidden}
+.fc .im img{max-width:100%;max-height:100%;object-fit:contain}.fc:hover .im{border-color:var(--navy)}
+.fd{font-size:14px;line-height:1.5;margin-top:8px;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fm{font-size:12.5px;color:#888;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){.grid,.grid.big{grid-template-columns:repeat(2,1fr);gap:12px}}
+@media(max-width:800px){.top{padding:12px 16px;gap:14px;flex-wrap:wrap}.top .sb{width:100%}.wrap{padding:20px 16px}.t{flex-direction:column;gap:2px}.pgx .lab{display:none}.eh{flex-direction:column;align-items:flex-start;padding:12px 16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getStorage,ref,getBytes,getBlob} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+import {firebaseConfig,DOMAIN} from './config.js';
+
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),st=getStorage(fb);
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEARCH_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg>';
+const TITLE='AVISN',SUBT='Archive & Visual Index of Study Notes';
+
+// ---------- 데이터 ----------
+let SUBS=[],LEC=new Map(),PAGES=[],DZ=[],SYN={},FIGS=[];
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('edith',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function cacheGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch{return null}}
+async function cachePut(k,v){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(v,k)}catch{}}
+async function gunzip(buf){const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
+async function fetchJSON(path,{gz=false,optional=false,ver=''}={}){
+  const key=path+'@'+ver,c=ver&&await cacheGet(key);if(c)return JSON.parse(c);
+  try{const b=await getBytes(ref(st,path));const t=gz?await gunzip(b):new TextDecoder().decode(b);if(ver)cachePut(key,t);return JSON.parse(t)}
+  catch(e){if(optional)return null;throw e}
+}
+let loading=null;
+function loadAll(){return loading??=(async()=>{
+  const idx=await fetchJSON('data/index.json');const ver=idx.ver||'1';SUBS=idx.subs||idx;
+  let done=0;showLoad(0,SUBS.length);
+  await Promise.all(SUBS.map(async(s,si)=>{
+    const d=await fetchJSON('data/'+s.f,{gz:true,ver});
+    for(const l of d.lec)LEC.set(l[0],{id:l[0],track:l[1],date:l[2],per:l[3],title:l[4],prof:l[5],n:l[6],src:l[7],sem:d.sem,sub:d.sub,si});
+    s.pages=d.pages.map(p=>({lid:p[0],p:p[1],t:p[2],lo:p[2].toLowerCase()}));
+    showLoad(++done,SUBS.length);
+  }));
+  for(const s of SUBS)PAGES.push(...s.pages);
+  DZ=(await fetchJSON('data/diseases.json',{optional:true,ver}))||[];
+  if(idx.figs){const fz=await fetchJSON('data/'+idx.figs,{gz:true,optional:true,ver});
+    if(fz)FIGS=fz.figs.map(f=>({id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:f[7]||(f[8].length>60?f[8].slice(0,60)+'…':f[8]),lo:(f[7]+'\n'+f[8]).toLowerCase(),dl:f[7].toLowerCase(),g:f[9]})).filter(f=>LEC.has(f.lid))}
+  SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
+})()}
+function showLoad(a,b){const el=$('#ld');if(el)el.textContent=`자료 불러오는 중… ${a}/${b}`}
+
+// ---------- 검색 ----------
+// 같은뜻 묶어찾기: SYN = {"siadh":["항이뇨호르몬 부적절 분비","syndrome of inappropriate antidiuretic"]} 형태의 묶음
+function expand(term){const t=term.toLowerCase();const g=[t];
+  for(const [k,v] of Object.entries(SYN)){const all=[k,...v].map(x=>x.toLowerCase());if(all.includes(t))for(const x of all)if(!g.includes(x))g.push(x)}
+  return g}
+function count(hay,needle){let n=0,i=hay.indexOf(needle);while(i>=0){n++;i=hay.indexOf(needle,i+needle.length)}return n}
+let cache={q:null,res:null};
+function search(q){
+  if(cache.q===q)return cache.res;
+  const terms=q.trim().split(/\s+/).filter(Boolean).map(expand);const res=[];
+  if(terms.length)for(const pg of PAGES){let sc=0,ok=true;
+    for(const g of terms){let c=0;for(const x of g)c+=count(pg.lo,x);if(!c){ok=false;break}sc+=c}
+    if(!ok)continue;const L=LEC.get(pg.lid);if(terms.some(g=>g.some(x=>L.title.toLowerCase().includes(x))))sc+=5;
+    res.push({...pg,sc,L})}
+  res.sort((a,b)=>b.sc-a.sc||a.L.si-b.L.si||a.lid-b.lid||a.p-b.p);
+  cache={q,res,terms};return res}
+function snippet(pg,terms,w=80){
+  const all=terms.flat();let pos=-1,len=0;
+  for(const x of all){const i=pg.lo.indexOf(x);if(i>=0&&(pos<0||i<pos)){pos=i;len=x.length}}
+  const a=Math.max(0,pos-w),b=Math.min(pg.t.length,pos+len+w);let s=esc(pg.t.slice(a,b));
+  for(const x of [...all].sort((p,q)=>q.length-p.length)){const re=new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');s=s.replace(re,m=>`<k>${m}</k>`)}
+  s=s.replace(/<k>([^<]*)<k>([^<]*)<\/k>([^<]*)<\/k>/g,'<k>$1$2$3</k>');
+  return (a>0?'…':'')+s+(b<pg.t.length?'…':'')}
+let fcache={q:null,res:null};
+function figSearch(q){if(fcache.q===q)return fcache.res;
+  const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
+  if(terms.length)for(const f of FIGS){let sc=0,ok=true;
+    for(const g of terms){let c=0;for(const x of g)c+=count(f.lo,x)+2*count(f.dl,x);if(!c){ok=false;break}sc+=c}
+    if(ok)res.push({...f,sc,L:LEC.get(f.lid)})}
+  res.sort((a,b)=>b.sc-a.sc||a.L.si-b.L.si||a.lid-b.lid||a.p-b.p);fcache={q,res};return res}
+const thumbCache=new Map();
+function thumbs(root){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const id=e.target.dataset.f;
+  if(!thumbCache.has(id))thumbCache.set(id,getBlob(ref(st,`figs/${id}.webp`)).then(b=>URL.createObjectURL(b)).catch(()=>null));
+  thumbCache.get(id).then(u=>{if(u){const im=document.createElement('img');im.alt='';im.src=u;e.target.append(im)}})}),{rootMargin:'400px'});
+  root.querySelectorAll('.im[data-f]').forEach(x=>io.observe(x))}
+function figCard(f,terms,q){const all=terms.flat();let d=esc((f.d||'').split(' — ')[0]||'이미지');
+  for(const x of [...all].sort((p,q)=>q.length-p.length)){const re=new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');d=d.replace(re,m=>`<k>${m}</k>`)}
+  return `<a class="fc" href="#/v?${new URLSearchParams({l:f.lid,p:f.p,f:f.id,q})}"><div class="im" data-f="${f.id}"></div><div class="fd">${d}</div><div class="fm">${esc(f.L.title)} · p.${f.p}</div></a>`}
+function dzSearch(q){const t=q.trim().toLowerCase();if(!t)return[];
+  return DZ.filter(d=>[d.ko,d.en,...(d.abbr||[])].some(x=>x&&x.toLowerCase().includes(t)))}
+
+// ---------- 라우팅 ----------
+function parse(){const h=location.hash.slice(1)||'/';const [p,qs]=h.split('?');return{p,a:Object.fromEntries(new URLSearchParams(qs||''))}}
+function go(p,a){location.hash=p+'?'+new URLSearchParams(a)}
+window.addEventListener('hashchange',render);
+
+function searchBox(q='',t='kw'){return `<form class="sb" id="sf"><div class="sel"><select id="st"><option value="kw"${t==='kw'?' selected':''}>키워드</option><option value="dz"${t==='dz'?' selected':''}>질환</option></select></div><input id="sq" value="${esc(q)}" placeholder="검색어를 입력하세요" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>`}
+function bindSearch(){const f=$('#sf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;go('/s',{q,t:$('#st').value})}}
+const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}</a>${searchBox(q,t)}<a class="out" id="lo">로그아웃</a></div>`;
+function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
+
+let user=null;
+async function render(){
+  if(!user)return;
+  const {p,a}=parse();
+  if(!PAGES.length){app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…</p></div>`;
+    try{await loadAll()}catch(e){app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="err">자료를 불러오지 못했어요 (${esc(e.code||e.message)})</p></div>`;return}}
+  if(p==='/s')return renderResults(a);
+  if(p==='/v')return renderViewer(a);
+  if(p==='/d')return renderDisease(a);
+  app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div>${searchBox()}</div><a class="out" id="lo">로그아웃</a>`;bindTop();$('#sq').focus();
+}
+
+// ---------- 결과 ----------
+const PER=20,TOP=5,FTOP=10;
+function lecRow(r,terms,q){const L=r.L;return `<a class="r" href="#/v?${new URLSearchParams({l:r.lid,p:r.p,q})}"><div class="t"><b>${esc(L.title)}</b><span>교수님: ${esc(L.prof)}&nbsp;&nbsp;|&nbsp;&nbsp;과목: ${esc(L.sub)}</span></div><div class="s">${snippet(r,terms)}</div></a>`}
+function dzRow(d,q){const hl=s=>{const i=s.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(s):esc(s.slice(0,i))+'<k>'+esc(s.slice(i,i+q.length))+'</k>'+esc(s.slice(i+q.length))};
+  return `<a class="dz" href="#/d?id=${encodeURIComponent(d.id)}"><b>${hl(d.ko)}${d.abbr?.length?' ('+hl(d.abbr.join(', '))+')':''}</b><div>${d.en?hl(d.en)+' · ':''}관련 강의 ${new Set((d.refs||[]).map(x=>x[0])).size}</div></a>`}
+function pager(cur,total,a){const n=Math.ceil(total/PER);if(n<=1)return '';const h=p=>'#/s?'+new URLSearchParams({...a,pg:p});
+  const s=Math.max(1,cur-4),e=Math.min(n,s+9);let o=`<div class="pg"><a href="${h(Math.max(1,cur-1))}">‹</a>`;
+  for(let i=s;i<=e;i++)o+=`<a class="${i===cur?'on':''}" href="${h(i)}">${i}</a>`;return o+`<a href="${h(Math.min(n,cur+1))}">›</a></div>`}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';const GANA=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','A-Z'];
+function initial(s){const c=s.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const ch=CHO[Math.floor((c-0xAC00)/588)];return({'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'})[ch]||ch}return 'A-Z'}
+function renderResults(a){
+  const q=a.q||'',t=a.t||'kw',tab=a.tab||(t==='dz'?'dz':'all'),sub=a.sub||'',uniq=a.u!=='0',pgN=+a.pg||1;
+  let res=t==='dz'?[]:search(q);const terms=cache.terms||[];
+  if(sub)res=res.filter(r=>String(r.L.si)===sub);
+  if(uniq){const seen=new Set();res=res.filter(r=>!seen.has(r.lid)&&seen.add(r.lid))}
+  let fg=t==='dz'?[]:figSearch(q);const fterms=q.trim().split(/\s+/).filter(Boolean).map(expand);const fu1=a.fu!=='0';
+  if(sub)fg=fg.filter(f=>String(f.L.si)===sub);
+  if(fu1){const seen=new Set();fg=fg.filter(f=>{const k=f.g||f.id;return !seen.has(k)&&seen.add(k)})}
+  let dz=dzSearch(q);if(a.g)dz=DZ.filter(d=>initial(d.ko)===a.g).sort((x,y)=>x.ko.localeCompare(y.ko,'ko'));
+  const tot=res.length+fg.length+dz.length,base={q,t};
+  const tabs=`<div class="tabs">${[['all','전체',tot],['basic','기초의학',res.length],['img','이미지',fg.length],['dz','질환',dz.length]].map(([k,n,c])=>`<a class="${tab===k?'on':''}" href="#/s?${new URLSearchParams({...a,tab:k,pg:1})}">${n} (${c})</a>`).join('')}</div>`;
+  const bar=`<div class="bar">과목 <select id="fs"><option value="">전체</option>${SUBS.map((s,i)=>`<option value="${i}"${sub===String(i)?' selected':''}>${esc(s.sem)} ${esc(s.sub)}</option>`).join('')}</select><label><input type="checkbox" id="fu"${uniq?' checked':''}> 같은 강의 한 번만 보기</label></div>`;
+  let body='';
+  if(tab==='all'){
+    body=bar+`<div class="box"><div class="bh">기초의학 <i>${res.length}</i>${res.length>TOP?`<em data-tab="basic">더보기 +</em>`:''}</div>${res.slice(0,TOP).map(r=>lecRow(r,terms,q)).join('')||'<div class="none">검색 결과가 없어요</div>'}</div>`+
+      `<div class="box"><div class="bh">이미지 <i>${fg.length}</i>${fg.length>FTOP?`<em data-tab="img">더보기 +</em>`:''}</div>${fg.length?`<div class="grid">${fg.slice(0,FTOP).map(f=>figCard(f,fterms,q)).join('')}</div>`:`<div class="none">${FIGS.length?'검색 결과가 없어요':'이미지는 준비 중이에요'}</div>`}</div>`+
+      `<div class="box"><div class="bh">질환 <i>${dz.length}</i>${dz.length>TOP?`<em data-tab="dz">더보기 +</em>`:''}</div>${dz.slice(0,TOP).map(d=>dzRow(d,q)).join('')||`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`}</div>`}
+  else if(tab==='basic'){body=bar+res.slice((pgN-1)*PER,pgN*PER).map(r=>lecRow(r,terms,q)).join('')+(res.length?'':'<div class="none">검색 결과가 없어요</div>')+pager(pgN,res.length,a)}
+  else if(tab==='img'){body=`<div class="bar">과목 <select id="fs"><option value="">전체</option>${SUBS.map((s,i)=>`<option value="${i}"${sub===String(i)?' selected':''}>${esc(s.sem)} ${esc(s.sub)}</option>`).join('')}</select><label><input type="checkbox" id="ff"${fu1?' checked':''}> 같은 이미지 한 번만 보기</label></div>`+
+    (fg.length?`<div class="grid big">${fg.slice((pgN-1)*PER,pgN*PER).map(f=>figCard(f,fterms,q)).join('')}</div>`:'<div class="none">검색 결과가 없어요</div>')+pager(pgN,fg.length,a)}
+  else{body=`<div class="gana">${GANA.map(g=>`<a class="${a.g===g?'on':''}" href="#/s?${new URLSearchParams({...a,tab:'dz',g,pg:1})}">${g}</a>`).join('')}</div>`+
+    dz.slice((pgN-1)*PER,pgN*PER).map(d=>dzRow(d,q)).join('')+(dz.length?'':`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`)+pager(pgN,dz.length,a)}
+  app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${tab!=='all'||t==='dz'?tabs:''}${body}</div>`;
+  bindTop();
+  const fs=$('#fs');if(fs)fs.onchange=()=>go('/s',{...a,sub:fs.value,pg:1});
+  const ff=$('#ff');if(ff)ff.onchange=()=>go('/s',{...a,fu:ff.checked?'1':'0',pg:1});
+  thumbs(app);
+  const fu=$('#fu');if(fu)fu.onchange=()=>go('/s',{...a,u:fu.checked?'1':'0',pg:1});
+  document.querySelectorAll('.bh em').forEach(e=>e.onclick=()=>go('/s',{...a,tab:e.dataset.tab,pg:1}));
+  window.scrollTo(0,0);
+}
+
+// ---------- 질환 페이지 ----------
+function renderDisease(a){const d=DZ.find(x=>x.id===a.id);
+  if(!d){app.innerHTML=topBar('','dz')+'<div class="wrap"><div class="none">질환을 찾을 수 없어요</div></div>';return bindTop()}
+  const refs=(d.refs||[]).map(([lid,p])=>{const L=LEC.get(lid);return L?`<a class="r" href="#/v?${new URLSearchParams({l:lid,p,q:d.abbr?.[0]||d.ko})}"><div class="t"><b>${esc(L.title)} · p.${p}</b><span>교수님: ${esc(L.prof)}&nbsp;&nbsp;|&nbsp;&nbsp;과목: ${esc(L.sub)}</span></div></a>`:''}).join('');
+  app.innerHTML=topBar('','dz')+`<div class="wrap"><div class="dh"><h1>${esc(d.ko)}${d.abbr?.length?' ('+esc(d.abbr.join(', '))+')':''}</h1><div class="en">${esc(d.en||'')}</div></div>
+  ${d.sum?`<div class="sec"><h2>족보 요약</h2><div class="sum">${esc(d.sum)}</div></div>`:''}<div class="sec"><h2>관련 강의</h2>${refs||'<div class="none">없음</div>'}</div></div>`;bindTop()}
+
+// ---------- 뷰어 ----------
+const imgCache=new Map();
+async function imgURL(lid,p){const k=lid+'/'+p;if(!imgCache.has(k))imgCache.set(k,getBlob(ref(st,`pages/${lid}/${p}.webp`)).then(b=>URL.createObjectURL(b)));return imgCache.get(k)}
+const meas=document.createElement('canvas').getContext('2d');
+async function renderViewer(a){
+  const lid=+a.l,start=+a.p||1,q=a.q||'',L=LEC.get(lid);
+  if(!L){app.innerHTML=topBar(q,'kw')+'<div class="wrap"><div class="none">강의를 찾을 수 없어요</div></div>';return bindTop()}
+  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}</a><a class="back" id="bk">← 검색결과로</a></div>
+  <div class="eh"><div><b>${esc(L.title)}</b>&nbsp;&nbsp;<span>교수님: ${esc(L.prof)} | 과목: ${esc(L.sub)}</span></div><div class="nav" id="nv">불러오는 중…</div></div></div><div class="pages" id="pp"></div></div>`;
+  $('#bk').onclick=()=>history.length>1?history.back():go('/',{});
+  let T;try{T=await fetchJSON(`pages/${lid}/t.json`)}catch(e){$('#pp').innerHTML=`<div class="msg">이 족보의 원본이 아직 올라가지 않았어요</div>`;$('#nv').textContent='';return}
+  const FIG=a.f?FIGS.find(x=>x.id===+a.f):null;
+  const pp=$('#pp'),terms=q?q.trim().split(/\s+/).filter(Boolean).flatMap(expand):[];
+  const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=await imgURL(lid,e.target.dataset.p);e.target.prepend(img)}),{rootMargin:'1200px'});
+  const els=T.pages.map((pg,i)=>{const n=i+1,d=document.createElement('div');d.className='pgx';d.dataset.p=n;d.style.aspectRatio=pg.w+'/'+pg.h;
+    d.innerHTML=`<span class="lab">p.${n}</span><div class="tl"></div>`+(FIG&&FIG.p===n?`<div class="fbox" style="left:${FIG.pos[0]*100}%;top:${FIG.pos[1]*100}%;width:${(FIG.pos[2]-FIG.pos[0])*100}%;height:${(FIG.pos[3]-FIG.pos[1])*100}%"></div>`:'');pp.append(d);io.observe(d);return d});
+  // 글자층: 폭에 맞춰 늘리고 검색어 표시
+  function layout(){for(const [i,d] of els.entries()){const pg=T.pages[i],s=d.clientWidth/pg.w,tl=d.querySelector('.tl');let h='';
+    for(const [str,x,y,w,fh] of pg.items){const fs=fh*s;meas.font=`${fs}px sans-serif`;const mw=meas.measureText(str).width||1;
+      let inner=esc(str);if(terms.length){const lo=str.toLowerCase();const hits=[];for(const t of terms){let j=lo.indexOf(t);while(j>=0){hits.push([j,j+t.length]);j=lo.indexOf(t,j+t.length)}}
+        if(hits.length){hits.sort((p,q)=>p[0]-q[0]);let o='',c=0;for(const [p0,p1] of hits){if(p0<c)continue;o+=esc(str.slice(c,p0))+'<mark>'+esc(str.slice(p0,p1))+'</mark>';c=p1}inner=o+esc(str.slice(c))}}
+      h+=`<span style="left:${x*s}px;top:${y*s}px;font-size:${fs}px;font-family:sans-serif;transform:scaleX(${(w*s)/mw})">${inner}</span>`}
+    tl.innerHTML=h}}
+  layout();let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(layout,200)};
+  const marks=()=>[...pp.querySelectorAll('mark')];let mi=-1;
+  const nv=$('#nv'),N=els.length;
+  function cur(){const y=innerHeight*.35;let c=1;for(const d of els){if(d.getBoundingClientRect().top<y)c=+d.dataset.p}return c}
+  function upd(){const m=marks();nv.innerHTML=`p.${cur()} / ${N}`+(FIG?` &nbsp;·&nbsp; 이미지: ${esc(((FIG.d||'').split(' — ')[0]).slice(0,40))}${(FIG.d||'').length>40?'…':''}`:q&&m.length?` &nbsp;·&nbsp; 이 강의에서 ${esc(q)} ${m.length}곳 <a id="mu">▲</a><a id="md">▼</a>`:'');
+    const mu=$('#mu'),md=$('#md');if(mu)mu.onclick=()=>jump(-1);if(md)md.onclick=()=>jump(1)}
+  function jump(dir){const m=marks();if(!m.length)return;if(mi<0){const y=innerHeight*.35;mi=m.findIndex(x=>x.getBoundingClientRect().top>y);if(dir<0)mi=(mi<0?m.length:mi)-1;if(mi<0)mi=dir>0?0:m.length-1}else mi=(mi+dir+m.length)%m.length;
+    m.forEach(x=>x.classList.remove('cur'));m[mi].classList.add('cur');m[mi].scrollIntoView({block:'center'})}
+  window.onscroll=()=>{if(parse().p==='/v')upd()};
+  const target=els[Math.min(start,N)-1];
+  if(FIG){requestAnimationFrame(()=>{const b=pp.querySelector('.fbox');(b||target).scrollIntoView({block:'center'});upd()});return}
+  requestAnimationFrame(()=>{const m=target.querySelector('mark');if(m){m.classList.add('cur');mi=marks().indexOf(m);m.scrollIntoView({block:'center'})}else target.scrollIntoView();upd()});
+}
+
+// ---------- 로그인 (메일 링크) ----------
+const okMail=m=>/^[^@\s]+@/.test(m)&&m.toLowerCase().endsWith('@'+DOMAIN);
+function gate(msg='',sent=''){
+  app.innerHTML=`<div class="main gate"><div class="logo">${TITLE}<small>${SUBT}</small></div>`+(sent?
+   `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>메일함에서 링크를 누르면 바로 들어가져요. 메일이 안 보이면 스팸함도 확인해 주세요.</p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
+   `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form><p>@${DOMAIN} 메일만 이용할 수 있습니다.</p>`)+
+   (msg?`<p class="err">${msg}</p>`:'')+'</div>';
+  const re=$('#re');if(re)re.onclick=()=>gate();
+  const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();let em=$('#em').value.trim().replace(/@.*$/,'');em=em&&em+'@'+DOMAIN;
+    if(!okMail(em))return gate('아이디를 입력해 주세요');
+    try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('edith_mail',em);gate('',em)}
+    catch(err){gate('메일을 보내지 못했어요 ('+esc(err.code)+')')}}}
+let finishing=false;
+if(isSignInWithEmailLink(auth,location.href)){finishing=true;
+  (async()=>{let em=localStorage.getItem('edith_mail');
+    if(!em)em=prompt('확인을 위해 로그인 링크를 받은 메일 주소를 입력해 주세요');
+    try{await signInWithEmailLink(auth,em||'',location.href);localStorage.removeItem('edith_mail')}
+    catch(e){gate('로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요 ('+esc(e.code)+')')}
+    history.replaceState(null,'',location.pathname);finishing=false;if(user)render()})()}
+onAuthStateChanged(auth,async u=>{
+  if(u&&!okMail(u.email||'')){await signOut(auth);return gate(`${esc(u.email)} 은(는) 이용할 수 없는 메일이에요`)}
+  user=u;if(!u){if(!finishing)gate();return}if(!finishing)render()});
+</script>
+</body>
+</html>
