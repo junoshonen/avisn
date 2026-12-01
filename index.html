@@ -211,7 +211,7 @@ function loadAll(){return loading??=(async()=>{
   for(const s of SUBS)PAGES.push(...s.pages);
   DZ=(await fetchJSON('data/diseases.json',{optional:true,ver}))||[];
   if(idx.figs){const fz=await fetchJSON('data/'+idx.figs,{gz:true,optional:true,ver});
-    if(fz)FIGS=fz.figs.map(f=>({id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:f[7]||(f[8].length>60?f[8].slice(0,60)+'…':f[8]),lo:(f[7]+'\n'+f[8]).toLowerCase(),dl:f[7].toLowerCase(),g:f[9]})).filter(f=>LEC.has(f.lid))}
+    if(fz)FIGS=fz.figs.filter(f=>f[7]&&!f[7].startsWith('족짤')&&LEC.has(f[1])).map(f=>{const i=f[7].indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:f[7],lo:f[7].toLowerCase(),dl:(i<0?f[7]:f[7].slice(0,i)).toLowerCase(),g:f[9]}})}
   SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
 })()}
 function showLoad(a,b){const el=$('#ld');if(el)el.textContent=`자료 불러오는 중… ${a}/${b}`}
@@ -243,7 +243,7 @@ let fcache={q:null,res:null};
 function figSearch(q){if(fcache.q===q)return fcache.res;
   const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
   if(terms.length)for(const f of FIGS){let sc=0,ok=true;
-    for(const g of terms){let c=0;for(const x of g)c+=count(f.lo,x)+2*count(f.dl,x);if(!c){ok=false;break}sc+=c}
+    for(const g of terms){let c=0;for(const x of g)c+=count(f.dl,x);if(!c){ok=false;break}sc+=c}
     if(ok)res.push({...f,sc,L:LEC.get(f.lid)})}
   res.sort((a,b)=>b.sc-a.sc||a.L.si-b.L.si||a.lid-b.lid||a.p-b.p);fcache={q,res};return res}
 const thumbCache=new Map();
