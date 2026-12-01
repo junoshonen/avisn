@@ -266,7 +266,7 @@ const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이�
 const normT=t=>t==='kw'||!t?'all':t;
 function searchBox(q='',t='all'){t=normT(t);return `<form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="검색어를 입력하세요" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>`}
 function bindSearch(){const f=$('#sf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;go('/s',{q,t:$('#st').value,tab:$('#st').value})}}
-const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}</a>${searchBox(q,t)}<a class="out" id="lo">로그아웃</a></div>`;
+const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}</a>${searchBox(q,t)}</div>`;
 function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
 
 let user=null;
@@ -278,7 +278,7 @@ async function render(){
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
   if(p==='/d')return renderDisease(a);
-  app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div>${searchBox()}</div><a class="out" id="lo">로그아웃</a>`;bindTop();$('#sq').focus();
+  app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div>${searchBox()}</div>`;bindTop();$('#sq').focus();
 }
 
 // ---------- 결과 ----------
@@ -425,15 +425,8 @@ function gate(msg='',sent=''){
     try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('edith_mail',em);gate('',em)}
     catch(err){gate('메일을 보내지 못했어요 ('+esc(err.code)+')')}}}
 let finishing=false;
-if(isSignInWithEmailLink(auth,location.href)){finishing=true;
-  (async()=>{let em=localStorage.getItem('edith_mail');
-    if(!em)em=prompt('확인을 위해 로그인 링크를 받은 메일 주소를 입력해 주세요');
-    try{await signInWithEmailLink(auth,em||'',location.href);localStorage.removeItem('edith_mail')}
-    catch(e){gate('로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요 ('+esc(e.code)+')')}
-    history.replaceState(null,'',location.pathname);finishing=false;if(user)render()})()}
-onAuthStateChanged(auth,async u=>{
-  if(u&&!okMail(u.email||'')){await signOut(auth);return gate(`${esc(u.email)} 은(는) 이용할 수 없는 메일이에요`)}
-  user=u;if(!u){if(!finishing)gate();return}if(!finishing)render()});
+// 로그인 없이 바로 이용 (테스트 기간)
+user={};render();
 </script>
 </body>
 </html>
