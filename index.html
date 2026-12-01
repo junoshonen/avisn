@@ -72,6 +72,12 @@ k{color:var(--kw);font-weight:600}
 .cpop a{display:block;font-size:14px;font-weight:600;color:var(--navy);padding-right:20px;line-height:1.4}.cpop a:hover{text-decoration:underline}
 .cpop .m{font-size:12px;color:#888;margin:3px 0 9px}.cpop .pv{font-size:13px;line-height:1.65;color:#444;border-left:2px solid #ccd2dc;padding:2px 0 2px 10px}
 @media(max-width:600px){.dt{font-size:22px}.drow{grid-template-columns:52px 1fr;font-size:14px}.dl{flex-direction:column;gap:2px;font-size:14px}}
+.aiw{margin-top:22px;color:#2457C5;font-size:15px}
+.aic{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13px}
+.aic .lb{color:#888;margin-right:4px}
+.aic .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d6f0;background:#f4f7fd;color:#00205B;padding:4px 6px 4px 10px;font-size:13px}
+.aic .chip b{cursor:pointer;color:#8a96b0;font-weight:400;font-size:14px;line-height:1;padding:0 2px}.aic .chip b:hover{color:#00205B}
+.aic .raw{margin-left:auto;color:#2457C5;cursor:pointer;font-size:12.5px}.aic .raw:hover{text-decoration:underline}
 .msel{position:relative;display:inline-block}
 .msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
 .msb em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -281,9 +287,9 @@ function search(q){
   cache={q,res,terms};return res}
 function snippet(pg,terms,w=80){
   const all=terms.flat();let pos=-1,len=0;
-  for(const x of all){const i=pg.lo.indexOf(x);if(i>=0&&(pos<0||i<pos)){pos=i;len=x.length}}
+  for(const x of all){let i;if(shortA(x)){const m=wb(x.toLowerCase()).exec(pg.lo);i=m?m.index:-1}else i=pg.lo.indexOf(x);if(i>=0&&(pos<0||i<pos)){pos=i;len=x.length}}
   let a=Math.max(0,pos-w),b=Math.min(pg.t.length,pos+len+w);if(a>0){const sp=pg.t.indexOf(' ',a);if(sp>=0&&sp<pos)a=sp+1}if(b<pg.t.length){const sp=pg.t.lastIndexOf(' ',b);if(sp>pos+len)b=sp}let s=esc(pg.t.slice(a,b).trim());
-  for(const x of [...all].sort((p,q)=>q.length-p.length)){const re=new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');s=s.replace(re,m=>`<k>${m}</k>`)}
+  for(const x of [...all].sort((p,q)=>q.length-p.length)){const e=esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(shortA(x)?'(?<![A-Za-z0-9])'+e+'(?![A-Za-z0-9])':e,'gi');s=s.replace(re,m=>`<k>${m}</k>`)}
   s=s.replace(/<k>([^<]*)<k>([^<]*)<\/k>([^<]*)<\/k>/g,'<k>$1$2$3</k>');
   return '…'+s+'…'}
 let fcache={q:null,res:null};
@@ -306,7 +312,7 @@ function dzSearch(q){const t=q.trim().toLowerCase();if(!t)return[];
 
 // ---------- 라우팅 ----------
 function parse(){const h=location.hash.slice(1)||'/';const [p,qs]=h.split('?');return{p,a:Object.fromEntries(new URLSearchParams(qs||''))}}
-function go(p,a){location.hash=p+'?'+new URLSearchParams(a)}
+function go(p,a,rep){const h='#'+p+'?'+new URLSearchParams(a);if(rep){history.replaceState(null,'',h);render()}else location.hash=h}
 window.addEventListener('hashchange',render);
 
 const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이미지'],['dz','질환']];
@@ -364,15 +370,37 @@ function pager(cur,total,a){const n=Math.ceil(total/PER);if(n<=1)return '';const
   for(let i=s;i<=e;i++)o+=`<a class="${i===cur?'on':''}" href="${h(i)}">${i}</a>`;return o+`<a href="${h(Math.min(n,cur+1))}">›</a></div>`}
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';const GANA=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','A-Z'];
 function initial(s){const c=s.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const ch=CHO[Math.floor((c-0xAC00)/588)];return({'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'})[ch]||ch}return 'A-Z'}
+
+// ---------- 문장 검색 → AI 검색어 ----------
+const KW_URL='https://asia-northeast3-edith-b0c89.cloudfunctions.net/kw';
+const isSentence=q=>{q=q.trim();return q.split(/\s+/).length>=3||/[?？]$|(요|까|나|지)$/.test(q)&&q.length>=6};
+const shortA=x=>/^[a-z0-9\-]{1,4}$/i.test(x),wb=x=>new RegExp('(?<![a-z0-9])'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])','g');
+const cnt=(lo,x)=>shortA(x)?(lo.match(wb(x.toLowerCase()))||[]).length:count(lo,x);
+function searchAny(list){const key='ai:'+list.join('|');if(cache.q===key)return cache.res;
+  const terms=list.map(x=>{const l=x.toLowerCase();return [...new Set([...expand(l),l.replace(/\s+/g,'')])]});const res=[];
+  const need=terms.length>=3?2:1;for(const pg of PAGES){let hit=0,sc=0;for(const g of terms){let c=0;for(const x of g)c+=cnt(pg.lo,x);if(c){hit++;sc+=Math.min(c,5)}}
+    if(hit<need)continue;const L=LEC.get(pg.lid);if(terms.some(g=>g.some(x=>L.title.toLowerCase().includes(x))))sc+=4;res.push({...pg,sc:hit*20+sc,L})}
+  res.sort((a,b)=>b.sc-a.sc||a.L.si-b.L.si||a.lid-b.lid||a.p-b.p);cache={q:key,res,terms};return res}
+function figAny(list){const need=list.length>=3?2:1,m=new Map();for(const x of list){const xs=x.toLowerCase();for(const f of FIGS){const xn=xs.replace(/\s+/g,'');if(!(shortA(xs)?wb(xs).test(f.dl):(f.dl.includes(xs)||f.dl.replace(/\s+/g,'').includes(xn))))continue;const o=m.get(f.id);if(o){o.h++;o.sc+=20}else m.set(f.id,{...f,L:LEC.get(f.lid),h:1,sc:20})}}
+  return [...m.values()].filter(f=>f.h>=need&&f.L).sort((a,b)=>b.sc-a.sc||a.L.si-b.L.si)}
+function dzAny(list){const m=new Map();for(const x of list){const l=x.toLowerCase(),n=l.replace(/\s+/g,'');for(const d of DZ){const ok=(n.length>=3&&/[가-힣]/.test(n)&&d.ko.replace(/\s+/g,'').includes(n))||(l.length>=5&&(d.en||'').toLowerCase().includes(l))||(d.abbr||[]).some(a=>a.toLowerCase()===l);if(ok){const o=m.get(d.id);o?o.h++:m.set(d.id,{...d,h:1})}}}
+  return [...m.values()].sort((a,b)=>b.h-a.h||a.ko.length-b.ko.length)}
+async function fetchKw(q){const k='kw:'+q;try{const c=sessionStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
+  const r=await fetch(KW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});if(!r.ok)throw new Error(r.status);
+  const t=(await r.json()).terms||[];try{sessionStorage.setItem(k,JSON.stringify(t))}catch(e){}return t}
 function renderResults(a){
   const q=a.q||'',t=normT(a.t),tab=a.tab||t,subs=new Set((a.sub||'').split(',').filter(Boolean)),uniq=a.u!=='0',pgN=+a.pg||1;
-  let res=search(q);const terms=cache.terms||[];
+  if(isSentence(q)&&a.ai===undefined&&a.noai!=='1'){
+    app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q)}</k></div><div class="aiw">AI가 검색어를 찾는 중…</div></div>`;bindTop();
+    const h0=location.hash;fetchKw(q).then(ts=>{if(location.hash!==h0)return;ts.length?go('/s',{...a,ai:ts.join('|'),pg:1},true):go('/s',{...a,noai:'1'},true)}).catch(()=>go('/s',{...a,noai:'1'},true));return}
+  const AI=a.ai?a.ai.split('|').filter(Boolean):null;
+  let res=AI?searchAny(AI):search(q);const terms=cache.terms||[];
   if(subs.size)res=res.filter(r=>subs.has(String(r.L.si)));
   if(uniq){const seen=new Set();res=res.filter(r=>!seen.has(r.lid)&&seen.add(r.lid))}
-  let fg=figSearch(q);const fterms=q.trim().split(/\s+/).filter(Boolean).map(expand);const fu1=a.fu!=='0';
+  let fg=AI?figAny(AI):figSearch(q);const fterms=AI?AI.map(x=>expand(x.toLowerCase())):q.trim().split(/\s+/).filter(Boolean).map(expand);const fu1=a.fu!=='0';
   if(subs.size)fg=fg.filter(f=>subs.has(String(f.L.si)));
   if(fu1){const seen=new Set();fg=fg.filter(f=>{const k=f.g||f.id;return !seen.has(k)&&seen.add(k)})}
-  let dz=dzSearch(q);if(a.g)dz=DZ.filter(d=>initial(d.ko)===a.g).sort((x,y)=>x.ko.localeCompare(y.ko,'ko'));
+  let dz=AI?dzAny(AI):dzSearch(q);if(a.g)dz=DZ.filter(d=>initial(d.ko)===a.g).sort((x,y)=>x.ko.localeCompare(y.ko,'ko'));
   const tot=res.length+fg.length+dz.length,base={q,t};
   const tabs=`<div class="tabs">${[['all','통합검색',''],['basic','기본의학과정',res.length],['img','이미지',fg.length],['dz','질환',dz.length]].map(([k,n,c])=>`<a class="${tab===k?'on':''}" href="#/s?${new URLSearchParams({...a,tab:k,pg:1})}">${n}${c===''?'':` <b>${c}</b>`}</a>`).join('')}</div>`;
   const bar=`<div class="bar">과목 ${subPick(subs)}<label><input type="checkbox" id="fu"${uniq?' checked':''}> 같은 강의 한 번만 보기</label></div>`;
@@ -386,7 +414,8 @@ function renderResults(a){
     (fg.length?`<div class="grid big">${fg.slice((pgN-1)*PER,pgN*PER).map(f=>figCard(f,fterms,q)).join('')}</div>`:'<div class="none">검색 결과가 없어요</div>')+pager(pgN,fg.length,a)}
   else{body=`<div class="gana">${GANA.map(g=>`<a class="${a.g===g?'on':''}" href="#/s?${new URLSearchParams({...a,tab:'dz',g,pg:1})}">${g}</a>`).join('')}</div>`+
     dz.slice((pgN-1)*PER,pgN*PER).map(d=>dzRow(d,q)).join('')+(dz.length?'':`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`)+pager(pgN,dz.length,a)}
-  app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${tabs}${body}</div>`;
+  app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${AI?`<div class="aic"><span class="lb">AI가 찾은 검색어</span>${AI.map((x,i)=>`<span class="chip">${esc(x)}<b data-i="${i}" aria-label="빼기">×</b></span>`).join('')}<a class="raw" id="noai">입력한 그대로 찾기</a></div>`:''}${tabs}${body}</div>`;
+  if(AI){document.querySelectorAll('.chip b').forEach(b=>b.onclick=()=>{const r=AI.filter((_,i)=>i!==+b.dataset.i);go('/s',r.length?{...a,ai:r.join('|'),pg:1}:{...a,ai:'',noai:'1',pg:1})});$('#noai').onclick=()=>{const {ai,...rest}=a;go('/s',{...rest,noai:'1',pg:1})}}
   bindTop();
   bindPick(v=>go('/s',{...a,sub:v,pg:1}));
   const ff=$('#ff');if(ff)ff.onchange=()=>go('/s',{...a,fu:ff.checked?'1':'0',pg:1});
