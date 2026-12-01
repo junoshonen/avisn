@@ -275,7 +275,7 @@ let user=null;
 
 function shelf(cv){if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);
   const cx=W/2,cy=H*0.44,LV=4,SP=0.55;
-  const P=(z,sd,v)=>{const k=0.9/z;return [cx+sd*W*0.4*Math.pow(k,0.65),cy+(v-0.5)*H*1.5*k]};
+  const P=(z,sd,v)=>{const k=0.9/z;return [cx+sd*W*(0.075+0.4*k),cy+(v-0.5)*H*1.5*k]};
   const rnd=i=>{const a=Math.sin(i*127.1+311.7)*43758.5453;return a-Math.floor(a)};
   const ln=(a,b)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
   function seg(z0,z1,sd,id){const f=Math.min(1,(10-z1)/2.5)*Math.min(1,z0/0.6);if(f<=0)return;const a=0.75*f;
