@@ -155,13 +155,13 @@ k{color:var(--kw);font-weight:600}
 .mc h3{margin:0 0 12px;font-size:18px;color:#1a1a1a}
 .ml{border:1px solid #e3e6eb;border-radius:6px;padding:14px 18px;font-family:'Segoe UI',Inter,sans-serif;font-size:13px;line-height:1.55;color:#333;background:#fafbfc}
 .ml p{margin:0 0 8px}.ml p:last-child{margin:0}.ml u{color:#5b2a86}.ml .mk{background:#d2d4d8;color:transparent;border-radius:3px;padding:0 4px}
-.mn{font-size:12.5px;color:#777;margin:8px 0 20px;line-height:1.6}.mn b{color:var(--navy)}
+.mn{font-size:13px;color:#666;margin:8px 0 20px;line-height:1.6}.mn b{color:var(--navy)}
 .mr{display:flex;gap:22px;align-items:center;border-top:1px solid #eceef2;padding-top:20px}
 .mr img{width:190px;flex:none;border:1px solid #e3e6eb;border-radius:6px}
-.mt h4{margin:0 0 10px;font-size:15.5px;color:#1a1a1a}.mt p{margin:0 0 8px;font-size:14px;line-height:1.65;color:#444}.mt b{color:var(--navy)}
+.mt h4{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:#1a1a1a}.mt p{margin:0 0 10px;font-size:14px;line-height:1.65;color:#444;white-space:nowrap}.mt b{color:var(--navy)}
 .mbw{text-align:right;margin-top:14px}
 .mb{border:0;background:var(--navy);color:#fff;font:inherit;font-size:14.5px;font-weight:600;padding:9px 24px;border-radius:6px;cursor:pointer}
-@media(max-width:560px){.mr{flex-direction:column;align-items:flex-start;gap:14px}.mr img{width:100%;max-width:220px;align-self:center}}
+@media(max-width:560px){.mt p{white-space:normal}.mr{flex-direction:column;align-items:flex-start;gap:14px}.mr img{width:100%;max-width:220px;align-self:center}}
 .msg{padding:60px 0;text-align:center;color:#777}
 .fbox{position:absolute;border:4px solid #FFAA00;border-radius:6px;margin:-8px;padding:8px;box-sizing:content-box;pointer-events:none;z-index:2}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:16px}.grid.big{grid-template-columns:repeat(4,1fr);gap:24px;margin-top:8px}
@@ -407,10 +407,10 @@ const okMail=m=>/^[^@\s]+@/.test(m)&&m.toLowerCase().endsWith('@'+DOMAIN);
 function junkHelp(){const o=document.createElement('div');o.className='mo';
   o.innerHTML=`<div class="mc" role="dialog" aria-modal="true"><h3>로그인 메일은 이렇게 와요</h3>
   <div class="ml"><p>Hello,</p><p>We received a request to sign in to AVISN using this email address, at … UTC. If you want to sign in with your <span class="mk">아이디</span>@med.yuhs.ac account, click this link:</p><p><u>Sign in to AVISN</u></p><p>If you did not request this link, you can safely ignore this email.</p><p>Thanks,<br>Your AVISN team</p></div>
-  <p class="mn">보낸 사람: noreply@edith-b0c89.firebaseapp.com · 영어로 와요. 파란 <b>Sign in</b> 링크를 누르면 바로 로그인돼요.</p>
-  <div class="mr"><img src="junk.png" alt="메일함 왼쪽 목록의 정크 메일"><div class="mt"><h4>받은 편지함에 없다면, 정크 메일함을 확인해 주세요</h4>
-  <p>학교 메일 왼쪽 목록에서 <b>정크 메일</b>을 눌러 보세요. 로그인 메일이 그곳에 들어가 있을 수 있어요.</p>
-  <p>찾으면 <b>정크 메일 아님</b>을 눌러 주세요. 다음부터는 받은 편지함으로 와요.</p></div></div>
+  <p class="mn"><b>Sign in to AVISN</b> 링크를 누르면 바로 로그인돼요.</p>
+  <div class="mr"><img src="junk.png" alt="메일함 왼쪽 목록의 정크 메일"><div class="mt"><h4>받은 편지함에 없다면<br>정크 메일함을 확인해 주세요.</h4>
+  <p>왼쪽 목록에서 <b>정크 메일</b>을 눌러 보세요.</p>
+  <p>메일을 찾으면 <b>정크 메일 아님</b>을 눌러 주세요.<br>다음부터는 받은 편지함으로 와요.</p></div></div>
   <div class="mbw"><button class="mb" id="mx">확인</button></div></div>`;
   document.body.append(o);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};$('#mx').onclick=close;document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
 function gate(msg='',sent=''){
