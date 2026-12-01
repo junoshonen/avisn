@@ -60,6 +60,18 @@ k{color:var(--kw);font-weight:600}
 .tabs a{padding:10px 22px;font-size:16px;color:#555;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a.on{color:var(--navy);font-weight:700;border-color:var(--navy)}
 .tabs a b{font-weight:500;color:#999;margin-left:3px}.tabs a.on b{color:#2457C5;font-weight:700}
+.dpg{position:relative}.dt{font-size:26px;font-weight:600;margin:4px 0 2px}.den{font-size:15px;color:#2457C5}
+.dtg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.dtg span{font-size:12px;border:1px solid #ccd2dc;color:#555;padding:2px 9px}
+.dsec{margin-top:28px}.dsh{font-size:18px;font-weight:600;border-bottom:2px solid #333;padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end}
+.dsh em{font-style:normal;font-size:13px;color:var(--navy);font-weight:500;cursor:pointer}
+.drow{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #eceef2;font-size:15px;line-height:1.7}.drow b{color:var(--navy);font-weight:600}
+.ct{font-size:11px;color:#2457C5;margin-left:2px;cursor:pointer;vertical-align:super;padding:0 1px}.ct:hover{text-decoration:underline}
+.dl{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eceef2;font-size:15px}.dl span{color:#888;font-size:13px;white-space:nowrap}.dl:hover div{text-decoration:underline}
+.cpop{position:absolute;z-index:30;width:340px;max-width:calc(100vw - 32px);background:#fff;border:1px solid #ccd2dc;box-shadow:0 6px 20px rgba(0,32,91,.14);padding:12px 14px}
+.cpop .x{position:absolute;top:6px;right:9px;font-size:17px;color:#888;cursor:pointer;line-height:1}.cpop .x:hover{color:var(--navy)}
+.cpop a{display:block;font-size:14px;font-weight:600;color:var(--navy);padding-right:20px;line-height:1.4}.cpop a:hover{text-decoration:underline}
+.cpop .m{font-size:12px;color:#888;margin:3px 0 9px}.cpop .pv{font-size:13px;line-height:1.65;color:#444;border-left:2px solid #ccd2dc;padding:2px 0 2px 10px}
+@media(max-width:600px){.dt{font-size:22px}.drow{grid-template-columns:52px 1fr;font-size:14px}.dl{flex-direction:column;gap:2px;font-size:14px}}
 .msel{position:relative;display:inline-block}
 .msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
 .msb em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -244,7 +256,7 @@ function loadAll(){return loading??=(async()=>{
     showLoad(++done,SUBS.length);
   }));
   for(const s of SUBS)PAGES.push(...s.pages);
-  DZ=(await fetchJSON('data/diseases.json',{optional:true,ver}))||[];
+  DZ=(idx.dz?await fetchJSON('data/'+idx.dz,{gz:true,optional:true,ver}):await fetchJSON('data/diseases.json',{optional:true,ver}))||[];
   if(idx.figs){const fz=await fetchJSON('data/'+idx.figs,{gz:true,optional:true,ver});
     if(fz)FIGS=fz.figs.filter(f=>f[7]&&!/^(족짤|글 상자|QR)/.test(f[7])&&LEC.has(f[1])).map(f=>{const kw=(f[7].match(/#\S+/g)||[]).map(x=>x.slice(1).replace(/_/g,' ')),m=f[7].replace(/\s*#\S+/g,'').trim(),i=m.indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:m,kw,dl:((i<0?m:m.slice(0,i))+' '+kw.join(' ')).toLowerCase(),g:f[9]}})}
   SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
@@ -385,11 +397,27 @@ function renderResults(a){
 }
 
 // ---------- 질환 페이지 ----------
-function renderDisease(a){const d=DZ.find(x=>x.id===a.id);
+function renderDisease(a){const d=DZ.find(x=>String(x.id)===String(a.id));
   if(!d){app.innerHTML=topBar('','all')+'<div class="wrap"><div class="none">질환을 찾을 수 없어요</div></div>';return bindTop()}
-  const refs=(d.refs||[]).map(([lid,p])=>{const L=LEC.get(lid);return L?`<a class="r" href="#/v?${new URLSearchParams({l:lid,p,q:d.abbr?.[0]||d.ko})}"><div class="t"><b>${esc(L.title)} · p.${p}</b><span>교수님: ${esc(L.prof)}&nbsp;&nbsp;|&nbsp;&nbsp;과목: ${esc(L.sub)}</span></div></a>`:''}).join('');
-  app.innerHTML=topBar('','all')+`<div class="wrap"><div class="dh"><h1>${esc(d.ko)}${d.abbr?.length?' ('+esc(d.abbr.join(', '))+')':''}</h1><div class="en">${esc(d.en||'')}</div></div>
-  ${d.sum?`<div class="sec"><h2>족보 요약</h2><div class="sum">${esc(d.sum)}</div></div>`:''}<div class="sec"><h2>관련 강의</h2>${refs||'<div class="none">없음</div>'}</div></div>`;bindTop()}
+  const SK=['정의','원인','증상','진단','치료'],src=d.src||[],q0=d.ko;
+  const rows=SK.filter(k=>d.sum?.[k]?.length).map(k=>`<div class="drow"><b>${k}</b><div>${d.sum[k].map(([t,c])=>esc(t)+(c||[]).filter(n=>src[n-1]).map(n=>`<span class="ct" data-n="${n}">${n}</span>`).join('')).join('<br>')}</div></div>`).join('');
+  const figs=(d.figs||[]).map(id=>FIGS.find(f=>f.id===id)).filter(Boolean).map(f=>({...f,L:LEC.get(f.lid)})).filter(f=>f.L);
+  const refs=(d.refs||[]).map(([lid,p])=>{const L=LEC.get(lid);return L?`<a class="dl" href="#/v?${new URLSearchParams({l:lid,p,q:q0})}"><div>${esc(L.title)} · p.${p}</div><span>${esc(L.prof)} | ${esc(L.sub)}</span></a>`:''}).filter(Boolean);
+  const FT=8,RT=6,showAllF=a.fa==='1',showAllR=a.ra==='1';
+  app.innerHTML=topBar('','all')+`<div class="wrap dpg"><h1 class="dt">${esc(d.ko)}</h1><div class="den">${esc(d.en||'')}</div>${d.abbr?.length?`<div class="dtg">${d.abbr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+   ${rows?`<div class="dsec"><div class="dsh">요약</div>${rows}</div>`:''}
+   ${figs.length?`<div class="dsec"><div class="dsh">관련 이미지${figs.length>FT&&!showAllF?`<em data-k="fa">더보기 +</em>`:''}</div><div class="grid">${(showAllF?figs:figs.slice(0,FT)).map(f=>figCard(f,[[d.ko.toLowerCase()]],q0)).join('')}</div></div>`:''}
+   <div class="dsec"><div class="dsh">관련 강의${refs.length>RT&&!showAllR?`<em data-k="ra">더보기 +</em>`:''}</div>${(showAllR?refs:refs.slice(0,RT)).join('')||'<div class="none">없음</div>'}</div>
+   <div class="cpop" id="cpop" hidden><span class="x" id="cpx" aria-label="닫기">×</span><a id="cpt"></a><div class="m" id="cpm"></div><div class="pv" id="cpv"></div></div></div>`;
+  bindTop();thumbs(app);
+  document.querySelectorAll('.dsh em').forEach(e=>e.onclick=()=>go('/d',{...a,[e.dataset.k]:'1'}));
+  const pop=$('#cpop'),wr=app.querySelector('.dpg');
+  const hlx=t=>{let h=esc(t);for(const x of [d.ko,d.en,...(d.abbr||[])].filter(Boolean).sort((p,q)=>q.length-p.length)){const re=new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*'),'gi');h=h.replace(re,m=>`<k>${m}</k>`)}return h};
+  document.querySelectorAll('.ct').forEach(c=>c.onclick=e=>{e.stopPropagation();const [lid,p,t]=src[+c.dataset.n-1],L=LEC.get(lid);if(!L)return;
+    const ta=$('#cpt');ta.textContent=L.title;ta.href='#/v?'+new URLSearchParams({l:lid,p,q:q0});$('#cpm').textContent=`p.${p} · ${L.prof} | ${L.sub}`;$('#cpv').innerHTML='…'+hlx(t)+'…';
+    pop.hidden=false;const r=c.getBoundingClientRect(),R0=wr.getBoundingClientRect();let l=r.left-R0.left-20;l=Math.max(0,Math.min(l,R0.width-pop.offsetWidth));pop.style.left=l+'px';pop.style.top=(r.bottom-R0.top+6)+'px'});
+  $('#cpx').onclick=()=>pop.hidden=true;
+  window.scrollTo(0,0)}
 
 // ---------- 뷰어 ----------
 const imgCache=new Map();
