@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AVISN">
+<meta property="og:title" content="AVISN">
+<meta property="og:description" content="Archive &amp; Visual Index of Study Notes">
+<meta property="og:url" content="https://junoshonen.github.io/avisn/">
+<meta property="og:image" content="https://junoshonen.github.io/avisn/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="description" content="Archive &amp; Visual Index of Study Notes">
+
 <title>AVISN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,11 +85,21 @@ k{color:var(--kw);font-weight:600}
 /* 뷰어 */
 .vw{background:#E9ECF1;min-height:100vh}
 .vt{position:sticky;top:0;z-index:5}
-.top .back{color:#fff;opacity:.85;font-size:14px;white-space:nowrap}
+.eht{display:flex;align-items:center;gap:14px;min-width:0}
+.bk{display:grid;place-items:center;width:36px;height:36px;color:var(--navy);flex:none;border-radius:6px;transition:background .15s}
+.bk:hover{background:#EEF2F8}
 .eh{background:#fff;border-bottom:1px solid #d5d9e0;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
 .eh b{font-size:18px;font-weight:500;color:#1b1b1b}.eh span{font-size:14px;color:#777}
-.nav{font-size:13.5px;color:var(--navy);font-weight:600;background:#EEF2F8;border-radius:14px;padding:5px 12px;white-space:nowrap;user-select:none}
-.nav a{padding:0 3px}
+.nav{display:flex;align-items:center;gap:14px;white-space:nowrap;user-select:none;font-size:13.5px;color:#666}
+.nav .pgn{font-variant-numeric:tabular-nums;color:#888}
+.nav .sep{width:1px;height:22px;background:#d5d9e0}
+.nav .fk{display:flex;align-items:center;gap:10px}
+.nav .fk .w{color:#888}.nav .fk b{color:var(--navy);font-weight:600}
+.nav .fk .ct{font-variant-numeric:tabular-nums;color:#1a1a1a;font-weight:600;min-width:44px;text-align:center}
+.nav .ar{display:flex;border:1px solid #d5d9e0;border-radius:6px;overflow:hidden}
+.nav .ar a{display:grid;place-items:center;width:32px;height:30px;color:var(--navy);transition:background .15s}
+.nav .ar a+a{border-left:1px solid #d5d9e0}
+.nav .ar a:hover{background:var(--navy);color:#fff}
 .pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 12px}
 .pgx{position:relative;width:820px;max-width:100%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .pgx img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -262,8 +282,8 @@ const meas=document.createElement('canvas').getContext('2d');
 async function renderViewer(a){
   const lid=+a.l,start=+a.p||1,q=a.q||'',L=LEC.get(lid);
   if(!L){app.innerHTML=topBar(q,'kw')+'<div class="wrap"><div class="none">강의를 찾을 수 없어요</div></div>';return bindTop()}
-  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}</a><a class="back" id="bk">← 검색결과로</a></div>
-  <div class="eh"><div><b>${esc(L.title)}</b>&nbsp;&nbsp;<span>교수님: ${esc(L.prof)} | 과목: ${esc(L.sub)}</span></div><div class="nav" id="nv">불러오는 중…</div></div></div><div class="pages" id="pp"></div></div>`;
+  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}</a></div>
+  <div class="eh"><div class="eht"><a class="bk" id="bk" title="검색결과로" aria-label="검색결과로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div><b>${esc(L.title)}</b>&nbsp;&nbsp;<span>교수님: ${esc(L.prof)} | 과목: ${esc(L.sub)}</span></div></div><div class="nav" id="nv">불러오는 중…</div></div></div><div class="pages" id="pp"></div></div>`;
   $('#bk').onclick=()=>history.length>1?history.back():go('/',{});
   let T;try{T=await fetchJSON(`pages/${lid}/t.json`)}catch(e){$('#pp').innerHTML=`<div class="msg">이 족보의 원본이 아직 올라가지 않았어요</div>`;$('#nv').textContent='';return}
   const FIG=a.f?FIGS.find(x=>x.id===+a.f):null;
@@ -282,13 +302,14 @@ async function renderViewer(a){
   const marks=()=>[...pp.querySelectorAll('mark')];let mi=-1;
   const nv=$('#nv'),N=els.length;
   function cur(){const y=innerHeight*.35;let c=1;for(const d of els){if(d.getBoundingClientRect().top<y)c=+d.dataset.p}return c}
-  function upd(){const m=marks();nv.innerHTML=`p.${cur()} / ${N}`+(FIG?` &nbsp;·&nbsp; 이미지: ${esc(((FIG.d||'').split(' — ')[0]).slice(0,40))}${(FIG.d||'').length>40?'…':''}`:q&&m.length?` &nbsp;·&nbsp; 이 강의에서 ${esc(q)} ${m.length}곳 <a id="mu">▲</a><a id="md">▼</a>`:'');
+  function upd(){const m=marks();const CH=d=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    nv.innerHTML=`<span class="pgn">p.${cur()} / ${N}</span>`+(q&&m.length?`<span class="sep"></span><span class="fk"><span class="w">파일 내</span><b>${esc(q)}</b><span class="ct">${mi>=0?mi+1:'–'} / ${m.length}</span><span class="ar"><a id="mu" title="이전">${CH('M6 15l6-6 6 6')}</a><a id="md" title="다음">${CH('M6 9l6 6 6-6')}</a></span></span>`:'');
     const mu=$('#mu'),md=$('#md');if(mu)mu.onclick=()=>jump(-1);if(md)md.onclick=()=>jump(1)}
   function jump(dir){const m=marks();if(!m.length)return;if(mi<0){const y=innerHeight*.35;mi=m.findIndex(x=>x.getBoundingClientRect().top>y);if(dir<0)mi=(mi<0?m.length:mi)-1;if(mi<0)mi=dir>0?0:m.length-1}else mi=(mi+dir+m.length)%m.length;
-    m.forEach(x=>x.classList.remove('cur'));m[mi].classList.add('cur');m[mi].scrollIntoView({block:'center'})}
+    m.forEach(x=>x.classList.remove('cur'));m[mi].classList.add('cur');m[mi].scrollIntoView({block:'center'});upd()}
   window.onscroll=()=>{if(parse().p==='/v')upd()};
   const target=els[Math.min(start,N)-1];
-  if(FIG){requestAnimationFrame(()=>{const b=pp.querySelector('.fbox');(b||target).scrollIntoView({block:'center'});upd()});return}
+  if(FIG){requestAnimationFrame(()=>{const b=pp.querySelector('.fbox');(b||target).scrollIntoView({block:'center'});const m=marks(),fp=els.indexOf(target);let k=m.findIndex(x=>els.indexOf(x.closest('.pgx'))>=fp);if(k<0&&m.length)k=0;if(k>=0){mi=k;m[k].classList.add('cur')}upd()});return}
   requestAnimationFrame(()=>{const m=target.querySelector('mark');if(m){m.classList.add('cur');mi=marks().indexOf(m);m.scrollIntoView({block:'center'})}else target.scrollIntoView();upd()});
 }
 
