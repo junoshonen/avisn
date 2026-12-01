@@ -107,7 +107,14 @@ body.aimode .r{animation:aiup .5s both}
 .main .logo .lt,.top .l .lt{-webkit-background-clip:text;background-clip:text;transition:color 1.3s .1s}.main .logo .lt{background-image:linear-gradient(90deg,#3e6dff,#8b63ff,#3fc2ff)}.main .logo small{transition:color 1.3s}
 body.aimode .main .logo .lt{color:rgba(11,31,92,0)}
 body.aimode .main .logo small{color:#7a7fb0}
-.top .l .lt{background-image:linear-gradient(90deg,#8fb0ff,#c7a8ff,#8fe6ff)}body.aimode .top .l .lt{color:rgba(255,255,255,0)}
+.top{transition:background-color 1s,box-shadow 1s,border-color 1s;border-bottom:1px solid transparent}.top .l small{transition:color 1s}
+.top .l .lt{background-image:linear-gradient(90deg,#3e6dff,#8b63ff,#3fc2ff)}body.aimode .top .l .lt{color:rgba(255,255,255,0)}
+body.aimode .top{background-color:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(120,130,255,.35);box-shadow:0 4px 18px rgba(70,90,200,.12);position:relative;z-index:2}
+body.aimode .top .l small{color:#7a7fb0}
+.top .sb{border:2px solid transparent;overflow:hidden;--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s,--g2 1.1s .1s,--g3 1.1s .2s,border-radius 1.1s ease-in-out,box-shadow 1.2s}
+.top .sb button{background:var(--bb);transition:--bb 1s}.top .sb button svg{transition:stroke 1s}
+body.aimode .top .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:26px;box-shadow:0 4px 18px rgba(80,110,255,.2)}body.aimode .top .sb button svg{stroke:#4f6bff}body.aimode .top .sel{border-right-color:#e3e6f2}
+body.aimode .top .aib{box-shadow:0 0 12px rgba(120,120,255,.5)}
 .msel{position:relative;display:inline-block}
 .msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
 .msb em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
