@@ -416,8 +416,8 @@ function junkHelp(){const o=document.createElement('div');o.className='mo';
 function gate(msg='',sent=''){
   app.innerHTML=`<div class="main gate"><div class="logo">${TITLE}<small>${SUBT}</small></div>`+(sent?
    `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>메일함에서 링크를 누르면 바로 들어가져요.</p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
-   `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form><p>@${DOMAIN} 메일만 이용할 수 있습니다.</p>`)+
-   (msg?`<p class="err">${msg}</p>`:'')+'<a class="help" id="hp">링크가 오지 않나요?</a></div>';
+   `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form>`)+
+   (msg?`<p class="err">${msg}</p>`:'')+'<a class="help" id="hp">메일이 오지 않나요?</a></div>';
   $('#hp').onclick=junkHelp;
   const re=$('#re');if(re)re.onclick=()=>gate();
   const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();let em=$('#em').value.trim().replace(/@.*$/,'');em=em&&em+'@'+DOMAIN;
