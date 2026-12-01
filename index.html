@@ -60,6 +60,16 @@ k{color:var(--kw);font-weight:600}
 .tabs a{padding:10px 22px;font-size:16px;color:#555;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a.on{color:var(--navy);font-weight:700;border-color:var(--navy)}
 .tabs a b{font-weight:500;color:#999;margin-left:3px}.tabs a.on b{color:#2457C5;font-weight:700}
+.msel{position:relative;display:inline-block}
+.msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
+.msb em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msp{position:absolute;z-index:20;top:42px;left:0;width:280px;max-height:360px;overflow:auto;background:#fff;border:1px solid #ccd2dc;box-shadow:0 6px 20px rgba(0,32,91,.12);padding:6px 0}
+.msp label{display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:14px;cursor:pointer}
+.msp label:hover{background:#f3f5f9}
+.msp label.all{border-bottom:1px solid #eceef2;margin-bottom:4px;font-weight:600}
+.msp input{width:16px;height:16px;accent-color:var(--navy)}
+.msf{position:sticky;bottom:-6px;background:#fff;border-top:1px solid #eceef2;padding:8px 14px;text-align:right}
+.msf button{border:0;background:var(--navy);color:#fff;font:inherit;font-size:13px;padding:6px 16px;cursor:pointer}
 .bar{display:flex;gap:18px;align-items:center;margin:18px 0 6px;font-size:15px;color:#333;flex-wrap:wrap}
 .bar select{font:inherit;padding:6px 10px;border:1px solid #ccd2dc;background:#fff}
 .bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
@@ -181,7 +191,7 @@ k{color:var(--kw);font-weight:600}
  .kw{font-size:17px;padding-bottom:12px}.kw small{font-size:12px}
  .tabs{overflow-x:auto;scrollbar-width:none;margin-top:12px}.tabs::-webkit-scrollbar{display:none}
  .tabs a{flex:1 1 auto;text-align:center;white-space:nowrap;padding:10px 4px;font-size:13.5px}.tabs a b{margin-left:2px}
- .bar{font-size:13px;gap:10px 14px}.bar select{max-width:60vw}
+ .bar{font-size:13px;gap:10px 14px}.msb{min-width:0;width:62vw;font-size:13px;height:36px}.msp{width:72vw}
  .bh{font-size:17px}.bh i{font-size:12px}
  .r{padding:14px 0}
 }
@@ -313,6 +323,18 @@ async function render(){
 
 // ---------- 결과 ----------
 const PER=20,TOP=5,FTOP=10;
+function subPick(subs){const lab=!subs.size?'전체':[...subs].map(i=>SUBS[+i]?.sub).filter(Boolean).join(', ');
+  return `<div class="msel" id="ms"><button type="button" class="msb" id="msb"><em>${esc(lab)}</em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button><div class="msp" id="msp" hidden>
+  <label class="all"><input type="checkbox" value="" ${!subs.size?'checked':''}> 전체</label>${SUBS.map((x,i)=>`<label><input type="checkbox" value="${i}"${subs.has(String(i))?' checked':''}> ${esc(x.sub)}</label>`).join('')}
+  <div class="msf"><button type="button" id="msok">적용</button></div></div></div>`}
+function bindPick(apply){const ms=$('#ms');if(!ms)return;const p=$('#msp'),b=$('#msb');const boxes=[...p.querySelectorAll('input')],all=boxes[0];
+  const val=()=>boxes.slice(1).filter(x=>x.checked).map(x=>x.value).join(',');let init=val();
+  const close=()=>{p.hidden=true;document.removeEventListener('click',out);if(val()!==init)apply(val())};
+  const out=e=>{if(!ms.contains(e.target))close()};
+  b.onclick=e=>{e.stopPropagation();if(p.hidden){p.hidden=false;setTimeout(()=>document.addEventListener('click',out))}else close()};
+  all.onchange=()=>{if(all.checked)boxes.slice(1).forEach(x=>x.checked=false);else all.checked=true};
+  boxes.slice(1).forEach(x=>x.onchange=()=>{all.checked=!boxes.slice(1).some(y=>y.checked)});
+  $('#msok').onclick=e=>{e.stopPropagation();close()}}
 function lecRow(r,terms,q){const L=r.L;return `<a class="r" href="#/v?${new URLSearchParams({l:r.lid,p:r.p,q})}"><div class="t"><b>${esc(L.title)}</b><span>교수님: ${esc(L.prof)}&nbsp;&nbsp;|&nbsp;&nbsp;과목: ${esc(L.sub)}</span></div><div class="s">${snippet(r,terms)}</div></a>`}
 function dzRow(d,q){const hl=s=>{const i=s.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(s):esc(s.slice(0,i))+'<k>'+esc(s.slice(i,i+q.length))+'</k>'+esc(s.slice(i+q.length))};
   return `<a class="dz" href="#/d?id=${encodeURIComponent(d.id)}"><b>${hl(d.ko)}${d.abbr?.length?' ('+hl(d.abbr.join(', '))+')':''}</b><div>${d.en?hl(d.en)+' · ':''}관련 강의 ${new Set((d.refs||[]).map(x=>x[0])).size}</div></a>`}
@@ -322,30 +344,30 @@ function pager(cur,total,a){const n=Math.ceil(total/PER);if(n<=1)return '';const
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';const GANA=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','A-Z'];
 function initial(s){const c=s.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const ch=CHO[Math.floor((c-0xAC00)/588)];return({'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'})[ch]||ch}return 'A-Z'}
 function renderResults(a){
-  const q=a.q||'',t=normT(a.t),tab=a.tab||t,sub=a.sub||'',uniq=a.u!=='0',pgN=+a.pg||1;
+  const q=a.q||'',t=normT(a.t),tab=a.tab||t,subs=new Set((a.sub||'').split(',').filter(Boolean)),uniq=a.u!=='0',pgN=+a.pg||1;
   let res=search(q);const terms=cache.terms||[];
-  if(sub)res=res.filter(r=>String(r.L.si)===sub);
+  if(subs.size)res=res.filter(r=>subs.has(String(r.L.si)));
   if(uniq){const seen=new Set();res=res.filter(r=>!seen.has(r.lid)&&seen.add(r.lid))}
   let fg=figSearch(q);const fterms=q.trim().split(/\s+/).filter(Boolean).map(expand);const fu1=a.fu!=='0';
-  if(sub)fg=fg.filter(f=>String(f.L.si)===sub);
+  if(subs.size)fg=fg.filter(f=>subs.has(String(f.L.si)));
   if(fu1){const seen=new Set();fg=fg.filter(f=>{const k=f.g||f.id;return !seen.has(k)&&seen.add(k)})}
   let dz=dzSearch(q);if(a.g)dz=DZ.filter(d=>initial(d.ko)===a.g).sort((x,y)=>x.ko.localeCompare(y.ko,'ko'));
   const tot=res.length+fg.length+dz.length,base={q,t};
   const tabs=`<div class="tabs">${[['all','통합검색',''],['basic','기본의학과정',res.length],['img','이미지',fg.length],['dz','질환',dz.length]].map(([k,n,c])=>`<a class="${tab===k?'on':''}" href="#/s?${new URLSearchParams({...a,tab:k,pg:1})}">${n}${c===''?'':` <b>${c}</b>`}</a>`).join('')}</div>`;
-  const bar=`<div class="bar">과목 <select id="fs"><option value="">전체</option>${SUBS.map((s,i)=>`<option value="${i}"${sub===String(i)?' selected':''}>${esc(s.sem)} ${esc(s.sub)}</option>`).join('')}</select><label><input type="checkbox" id="fu"${uniq?' checked':''}> 같은 강의 한 번만 보기</label></div>`;
+  const bar=`<div class="bar">과목 ${subPick(subs)}<label><input type="checkbox" id="fu"${uniq?' checked':''}> 같은 강의 한 번만 보기</label></div>`;
   let body='';
   if(tab==='all'){
     body=bar+`<div class="box"><div class="bh">기본의학과정 <i>${res.length}</i>${res.length>TOP?`<em data-tab="basic">더보기 +</em>`:''}</div>${res.slice(0,TOP).map(r=>lecRow(r,terms,q)).join('')||'<div class="none">검색 결과가 없어요</div>'}</div>`+
       `<div class="box"><div class="bh">이미지 <i>${fg.length}</i>${fg.length>FTOP?`<em data-tab="img">더보기 +</em>`:''}</div>${fg.length?`<div class="grid">${fg.slice(0,FTOP).map(f=>figCard(f,fterms,q)).join('')}</div>`:`<div class="none">${FIGS.length?'검색 결과가 없어요':'이미지는 준비 중이에요'}</div>`}</div>`+
       `<div class="box"><div class="bh">질환 <i>${dz.length}</i>${dz.length>TOP?`<em data-tab="dz">더보기 +</em>`:''}</div>${dz.slice(0,TOP).map(d=>dzRow(d,q)).join('')||`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`}</div>`}
   else if(tab==='basic'){body=bar+res.slice((pgN-1)*PER,pgN*PER).map(r=>lecRow(r,terms,q)).join('')+(res.length?'':'<div class="none">검색 결과가 없어요</div>')+pager(pgN,res.length,a)}
-  else if(tab==='img'){body=`<div class="bar">과목 <select id="fs"><option value="">전체</option>${SUBS.map((s,i)=>`<option value="${i}"${sub===String(i)?' selected':''}>${esc(s.sem)} ${esc(s.sub)}</option>`).join('')}</select><label><input type="checkbox" id="ff"${fu1?' checked':''}> 같은 이미지 한 번만 보기</label></div>`+
+  else if(tab==='img'){body=`<div class="bar">과목 ${subPick(subs)}<label><input type="checkbox" id="ff"${fu1?' checked':''}> 같은 이미지 한 번만 보기</label></div>`+
     (fg.length?`<div class="grid big">${fg.slice((pgN-1)*PER,pgN*PER).map(f=>figCard(f,fterms,q)).join('')}</div>`:'<div class="none">검색 결과가 없어요</div>')+pager(pgN,fg.length,a)}
   else{body=`<div class="gana">${GANA.map(g=>`<a class="${a.g===g?'on':''}" href="#/s?${new URLSearchParams({...a,tab:'dz',g,pg:1})}">${g}</a>`).join('')}</div>`+
     dz.slice((pgN-1)*PER,pgN*PER).map(d=>dzRow(d,q)).join('')+(dz.length?'':`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`)+pager(pgN,dz.length,a)}
   app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${tabs}${body}</div>`;
   bindTop();
-  const fs=$('#fs');if(fs)fs.onchange=()=>go('/s',{...a,sub:fs.value,pg:1});
+  bindPick(v=>go('/s',{...a,sub:v,pg:1}));
   const ff=$('#ff');if(ff)ff.onchange=()=>go('/s',{...a,fu:ff.checked?'1':'0',pg:1});
   thumbs(app);
   const fu=$('#fu');if(fu)fu.onchange=()=>go('/s',{...a,u:fu.checked?'1':'0',pg:1});
