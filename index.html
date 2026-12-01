@@ -357,7 +357,7 @@ async function renderViewer(a){
     try{localStorage.setItem('avisn_zoom',z)}catch{}
     layout();if(keep&&el)window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*.35+r*el.offsetHeight)}
   $('#zo').onclick=()=>setZoom(zoom-10);$('#zi').onclick=()=>setZoom(zoom+10);$('#zr').oninput=e=>setZoom(+e.target.value);
-  let sideOpen=false;try{sideOpen=localStorage.getItem('avisn_side')==='1'&&innerWidth>900}catch{}
+  let sideOpen=innerWidth>900;try{if(localStorage.getItem('avisn_side')==='0')sideOpen=false}catch{}
   vw.classList.toggle('so',sideOpen);$('#sg').classList.toggle('on',sideOpen);if(sideOpen)buildThumbs();
   setZoom(zoom,false);
   let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{side.style.top=hdr()+'px';setZoom(zoom)},200)};
