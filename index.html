@@ -174,6 +174,7 @@ k{color:var(--kw);font-weight:600}
 .fm{font-size:12.5px;color:#888;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .main .sb{height:46px;border-width:1.5px;width:100%}.main .sb button{width:46px}.main .sb button svg{width:20px;height:20px}.logo{font-size:44px}.logo small{font-size:12px}.main{gap:26px}
  .sb{height:50px}.sel,.top .sel{width:92px}.sel select,.top .sel select{font-size:13px;padding:0 20px 0 10px}.sel:after{right:8px;font-size:12px}
  .sb input,.top .sb input{font-size:15px;padding:0 10px}.sb button{width:50px}
  .top .sb{height:42px}
@@ -250,10 +251,10 @@ function search(q){
 function snippet(pg,terms,w=80){
   const all=terms.flat();let pos=-1,len=0;
   for(const x of all){const i=pg.lo.indexOf(x);if(i>=0&&(pos<0||i<pos)){pos=i;len=x.length}}
-  const a=Math.max(0,pos-w),b=Math.min(pg.t.length,pos+len+w);let s=esc(pg.t.slice(a,b));
+  let a=Math.max(0,pos-w),b=Math.min(pg.t.length,pos+len+w);if(a>0){const sp=pg.t.indexOf(' ',a);if(sp>=0&&sp<pos)a=sp+1}if(b<pg.t.length){const sp=pg.t.lastIndexOf(' ',b);if(sp>pos+len)b=sp}let s=esc(pg.t.slice(a,b).trim());
   for(const x of [...all].sort((p,q)=>q.length-p.length)){const re=new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');s=s.replace(re,m=>`<k>${m}</k>`)}
   s=s.replace(/<k>([^<]*)<k>([^<]*)<\/k>([^<]*)<\/k>/g,'<k>$1$2$3</k>');
-  return (a>0?'…':'')+s+(b<pg.t.length?'…':'')}
+  return '…'+s+'…'}
 let fcache={q:null,res:null};
 function figSearch(q){if(fcache.q===q)return fcache.res;
   const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
