@@ -78,6 +78,31 @@ k{color:var(--kw);font-weight:600}
 .aic .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d6f0;background:#f4f7fd;color:#00205B;padding:4px 6px 4px 10px;font-size:13px}
 .aic .chip b{cursor:pointer;color:#8a96b0;font-weight:400;font-size:14px;line-height:1;padding:0 2px}.aic .chip b:hover{color:#00205B}
 .aic .raw{margin-left:auto;color:#2457C5;cursor:pointer;font-size:12.5px}.aic .raw:hover{text-decoration:underline}
+.sbw{display:flex;align-items:center;gap:12px;width:820px;max-width:100%}.sbw .sb{flex:1;width:auto;min-width:0}
+.top .sbw{width:700px}
+.aib{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #ccd2dc;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:all .5s}
+.aib:hover{border-color:var(--navy)}.top .aib{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
+body.aimode .aib{background:linear-gradient(135deg,#4f8bff,#a77bff);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(120,120,255,.5)}
+body:before{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s;
+ background:radial-gradient(closest-side,rgba(127,178,255,.55),transparent) 8% 20%/50% 50% no-repeat,radial-gradient(closest-side,rgba(181,156,255,.5),transparent) 88% 30%/46% 46% no-repeat,radial-gradient(closest-side,rgba(142,230,255,.5),transparent) 45% 95%/44% 44% no-repeat;filter:blur(30px);animation:aur 14s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate(4%,-3%) scale(1.08)}}
+body.aimode:before{opacity:1}
+body.aimode{background:#f7f8ff}
+body.aimode .main .sb{border-color:transparent;border-radius:28px;box-shadow:0 6px 24px rgba(80,110,255,.22);position:relative;overflow:visible}
+body.aimode .main .sb:before{content:'';position:absolute;inset:-2px;border-radius:30px;padding:2px;background:linear-gradient(90deg,#4f8bff,#a77bff,#4fd7ff,#4f8bff);background-size:300% 100%;animation:aimv 4s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes aimv{to{background-position:300% 0}}
+body.aimode .main .sel{display:none}
+body.aimode .main .sb button{background:transparent;border-radius:0 28px 28px 0}body.aimode .main .sb button svg{stroke:#4f6bff}
+body.aimode .main .sb input{border-radius:28px 0 0 28px;background:transparent}
+.wob{animation:wob .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wob{0%{transform:scale(1)}20%{transform:scale(1.035,.965)}40%{transform:scale(.975,1.03)}60%{transform:scale(1.015,.99)}80%{transform:scale(.995,1.005)}100%{transform:scale(1)}}
+.aiw .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}.aiw .dots b{width:7px;height:7px;border-radius:50%;background:#6a7dff;animation:aibo 1s ease-in-out infinite}.aiw .dots b:nth-child(2){animation-delay:.15s;background:#9a7bff}.aiw .dots b:nth-child(3){animation-delay:.3s;background:#4fc8ff}
+@keyframes aibo{50%{transform:translateY(-7px)}}
+.aic .badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#fff;padding:3px 10px;border-radius:20px;background:linear-gradient(90deg,#4f8bff,#a77bff);margin-right:6px}
+.aic .chip{border-radius:14px;opacity:0;animation:aiup .4s forwards}.aic .chip:nth-child(3){animation-delay:.05s}.aic .chip:nth-child(4){animation-delay:.12s}.aic .chip:nth-child(5){animation-delay:.19s}.aic .chip:nth-child(6){animation-delay:.26s}.aic .chip:nth-child(7){animation-delay:.33s}.aic .chip:nth-child(8){animation-delay:.4s}
+@keyframes aiup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.aimode .r{animation:aiup .5s both}
+@media(max-width:600px){.aib{width:36px;height:36px}.sbw{gap:8px}}
 .msel{position:relative;display:inline-block}
 .msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
 .msb em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -317,8 +342,12 @@ window.addEventListener('hashchange',render);
 
 const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이미지'],['dz','질환']];
 const normT=t=>t==='kw'||!t?'all':t;
-function searchBox(q='',t='all'){t=normT(t);return `<form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="검색어를 입력하세요" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>`}
-function bindSearch(){const f=$('#sf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;go('/s',{q,t:$('#st').value,tab:$('#st').value})}}
+const AIBTN='<button type="button" class="aib" id="aib" aria-label="AI 검색" title="AI 검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></button>';
+let AIMODE=(()=>{try{return sessionStorage.getItem('avisn_ai')==='1'}catch(e){return false}})();
+function setAI(v,anim){AIMODE=v;try{sessionStorage.setItem('avisn_ai',v?'1':'0')}catch(e){}document.body.classList.toggle('aimode',v);const m=document.querySelector('.main,.wrap');if(anim&&m){m.classList.remove('wob');void m.offsetWidth;m.classList.add('wob')}const sq=$('#sq');if(sq)sq.placeholder=v?'문장으로 물어보세요':'검색어를 입력하세요'}
+function searchBox(q='',t='all'){t=normT(t);return `<div class="sbw"><form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="${AIMODE?'문장으로 물어보세요':'검색어를 입력하세요'}" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>${AIBTN}</div>`}
+function bindSearch(){const f=$('#sf');if(!f)return;document.body.classList.toggle('aimode',AIMODE);const ab=$('#aib');if(ab)ab.onclick=()=>setAI(!AIMODE,true);
+  f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;const t=$('#st').value;go('/s',AIMODE?{q,t,tab:t,ai:'?'}:{q,t,tab:t})}}
 const topBar=(q,t)=>`<div class="top"><a class="l" href="#/"><span class="lt">${TITLE}</span><small>${SUBT}</small></a>${searchBox(q,t)}</div>`;
 function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
 
@@ -390,9 +419,9 @@ async function fetchKw(q){const k='kw:'+q;try{const c=sessionStorage.getItem(k);
   const t=(await r.json()).terms||[];try{sessionStorage.setItem(k,JSON.stringify(t))}catch(e){}return t}
 function renderResults(a){
   const q=a.q||'',t=normT(a.t),tab=a.tab||t,subs=new Set((a.sub||'').split(',').filter(Boolean)),uniq=a.u!=='0',pgN=+a.pg||1;
-  if(isSentence(q)&&a.ai===undefined&&a.noai!=='1'){
-    app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q)}</k></div><div class="aiw">AI가 검색어를 찾는 중…</div></div>`;bindTop();
-    const h0=location.hash;fetchKw(q).then(ts=>{if(location.hash!==h0)return;ts.length?go('/s',{...a,ai:ts.join('|'),pg:1},true):go('/s',{...a,noai:'1'},true)}).catch(()=>go('/s',{...a,noai:'1'},true));return}
+  if(a.ai==='?'){
+    app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q)}</k></div><div class="aiw"><span class="dots"><b></b><b></b><b></b></span> AI가 관련 족보를 찾는 중</div></div>`;bindTop();
+    const h0=location.hash;fetchKw(q).then(ts=>{if(location.hash!==h0)return;ts.length?go('/s',{...a,ai:ts.join('|'),pg:1},true):go('/s',{...a,ai:'',noai:'1'},true)}).catch(()=>go('/s',{...a,ai:'',noai:'1'},true));return}
   const AI=a.ai?a.ai.split('|').filter(Boolean):null;
   let res=AI?searchAny(AI):search(q);const terms=cache.terms||[];
   if(subs.size)res=res.filter(r=>subs.has(String(r.L.si)));
@@ -414,7 +443,7 @@ function renderResults(a){
     (fg.length?`<div class="grid big">${fg.slice((pgN-1)*PER,pgN*PER).map(f=>figCard(f,fterms,q)).join('')}</div>`:'<div class="none">검색 결과가 없어요</div>')+pager(pgN,fg.length,a)}
   else{body=`<div class="gana">${GANA.map(g=>`<a class="${a.g===g?'on':''}" href="#/s?${new URLSearchParams({...a,tab:'dz',g,pg:1})}">${g}</a>`).join('')}</div>`+
     dz.slice((pgN-1)*PER,pgN*PER).map(d=>dzRow(d,q)).join('')+(dz.length?'':`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`)+pager(pgN,dz.length,a)}
-  app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${AI?`<div class="aic"><span class="lb">AI가 찾은 검색어</span>${AI.map((x,i)=>`<span class="chip">${esc(x)}<b data-i="${i}" aria-label="빼기">×</b></span>`).join('')}<a class="raw" id="noai">입력한 그대로 찾기</a></div>`:''}${tabs}${body}</div>`;
+  app.innerHTML=topBar(q,t)+`<div class="wrap"><div class="kw">검색키워드 <k>${esc(q||a.g||'')}</k> <small>(검색결과 ${tot} 건)</small></div>${AI?`<div class="aic"><span class="badge">✦ AI 검색</span><span class="lb">AI가 찾은 검색어</span>${AI.map((x,i)=>`<span class="chip">${esc(x)}<b data-i="${i}" aria-label="빼기">×</b></span>`).join('')}<a class="raw" id="noai">입력한 그대로 찾기</a></div>`:''}${tabs}${body}</div>`;
   if(AI){document.querySelectorAll('.chip b').forEach(b=>b.onclick=()=>{const r=AI.filter((_,i)=>i!==+b.dataset.i);go('/s',r.length?{...a,ai:r.join('|'),pg:1}:{...a,ai:'',noai:'1',pg:1})});$('#noai').onclick=()=>{const {ai,...rest}=a;go('/s',{...rest,noai:'1',pg:1})}}
   bindTop();
   bindPick(v=>go('/s',{...a,sub:v,pg:1}));
