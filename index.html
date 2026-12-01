@@ -45,7 +45,7 @@ k{color:var(--kw);font-weight:600}
 .out{position:fixed;right:22px;top:16px;font-size:13.5px;color:#888}
 /* 상단 바 */
 .top{background:var(--navy);padding:14px 40px;display:flex;align-items:center;gap:28px}
-.top .l{color:#fff;font-weight:700;font-size:20px;white-space:nowrap}
+.top .l{color:#fff;font-weight:700;font-size:28px;white-space:nowrap;line-height:1;display:flex;flex-direction:column;align-items:center}.top .l small{font-family:Inter,sans-serif;font-size:8.5px;font-weight:500;letter-spacing:.03em;color:#b9c4dc;margin-top:4px}
 .top .sb{width:640px;height:46px;border:0}
 .top .sel{width:138px}.top .sel select{font-size:15px}
 .top .sb input{font-size:16px}
@@ -293,7 +293,7 @@ const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이�
 const normT=t=>t==='kw'||!t?'all':t;
 function searchBox(q='',t='all'){t=normT(t);return `<form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="검색어를 입력하세요" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>`}
 function bindSearch(){const f=$('#sf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;go('/s',{q,t:$('#st').value,tab:$('#st').value})}}
-const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}</a>${searchBox(q,t)}</div>`;
+const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}<small>${SUBT}</small></a>${searchBox(q,t)}</div>`;
 function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
 
 let user=null;
@@ -390,7 +390,7 @@ const meas=document.createElement('canvas').getContext('2d');
 async function renderViewer(a){
   const lid=+a.l,start=+a.p||1,q=a.q||'',L=LEC.get(lid);
   if(!L){app.innerHTML=topBar(q,'all')+'<div class="wrap"><div class="none">강의를 찾을 수 없어요</div></div>';return bindTop()}
-  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}</a></div>
+  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}<small>${SUBT}</small></a></div>
   <div class="eh"><div class="eht"><a class="bk" id="bk" title="검색결과로" aria-label="검색결과로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div><b>${esc(L.title)}</b>&nbsp;&nbsp;<span>교수님: ${esc(L.prof)} | 과목: ${esc(L.sub)}</span></div></div><div class="nav" id="nv">불러오는 중…</div></div></div><div class="pages" id="pp"></div></div>`;
   $('#bk').onclick=()=>history.length>1?history.back():go('/',{});
   let T;try{T=await fetchJSON(`pages/${lid}/t.json`)}catch(e){$('#pp').innerHTML=`<div class="msg">이 족보의 원본이 아직 올라가지 않았어요</div>`;$('#nv').textContent='';return}
