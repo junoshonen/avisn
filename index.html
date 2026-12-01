@@ -88,15 +88,13 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 @keyframes aur{to{background-position:14% 14%,82% 38%,52% 88%}}
 body.aimode:before{opacity:1;transition:opacity 1.4s .15s}
 body.aimode{background:#f7f8ff}
-.main .sb{position:relative;transition:border-color 1s,border-radius 1s cubic-bezier(.3,1.4,.5,1),box-shadow 1.2s}.main .sb:before{opacity:0;transition:opacity 1.2s .2s}
-.main .sb input,.main .sb button{transition:border-radius 1s,background-color 1s}.main .sb button svg{transition:stroke 1s}
+@property --g1{syntax:'<color>';inherits:false;initial-value:#00205B}@property --g2{syntax:'<color>';inherits:false;initial-value:#00205B}@property --g3{syntax:'<color>';inherits:false;initial-value:#00205B}@property --bb{syntax:'<color>';inherits:true;initial-value:#00205B}
+.main .sb{--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;border-color:transparent;overflow:hidden;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s,--g2 1.1s .1s,--g3 1.1s .2s,--bb 1s,border-radius 1.1s ease-in-out,box-shadow 1.2s}
+.main .sb button{background:var(--bb)}.main .sb button svg{transition:stroke 1s}body.aimode .main .sb button svg{stroke:#4f6bff}
+body.aimode .main .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:30px;box-shadow:0 6px 24px rgba(80,110,255,.22)}
+@keyframes aimv{to{background-position:0 0,300% 0}}
 .main .sel{max-width:300px;transition:max-width .9s cubic-bezier(.5,0,.2,1),opacity .5s,border-color .5s;overflow:hidden}
-body.aimode .main .sb{border-color:rgba(0,0,0,0);border-radius:28px;box-shadow:0 6px 24px rgba(80,110,255,.22);overflow:visible}body.aimode .main .sb:before{opacity:1}
-.main .sb:before{content:'';position:absolute;inset:-2px;border-radius:30px;padding:2px;background:linear-gradient(90deg,#4f8bff,#a77bff,#4fd7ff,#4f8bff);background-size:300% 100%;animation:aimv 4s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-@keyframes aimv{to{background-position:300% 0}}
 body.aimode .main .sel{max-width:0;opacity:0;border-color:transparent}
-body.aimode .main .sb button{background:transparent;border-radius:0 28px 28px 0}body.aimode .main .sb button svg{stroke:#4f6bff}
-body.aimode .main .sb input{border-radius:28px 0 0 28px;background:transparent}
 .wob{animation:wob 1.3s ease-in-out}
 @keyframes wob{0%{transform:scale(1)}14%{transform:scale(1.04,.9)}30%{transform:scale(.97,1.08)}46%{transform:scale(1.025,.95)}62%{transform:scale(.99,1.03)}80%{transform:scale(1.005,.99)}100%{transform:scale(1)}}
 .aiw .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}.aiw .dots b{width:7px;height:7px;border-radius:50%;background:#6a7dff;animation:aibo 1s ease-in-out infinite}.aiw .dots b:nth-child(2){animation-delay:.15s;background:#9a7bff}.aiw .dots b:nth-child(3){animation-delay:.3s;background:#4fc8ff}
