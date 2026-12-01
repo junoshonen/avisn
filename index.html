@@ -212,7 +212,7 @@ function loadAll(){return loading??=(async()=>{
   for(const s of SUBS)PAGES.push(...s.pages);
   DZ=(await fetchJSON('data/diseases.json',{optional:true,ver}))||[];
   if(idx.figs){const fz=await fetchJSON('data/'+idx.figs,{gz:true,optional:true,ver});
-    if(fz)FIGS=fz.figs.filter(f=>f[7]&&!/^(족짤|글 상자|QR)/.test(f[7])&&LEC.has(f[1])).map(f=>{const kw=(f[7].match(/#\S+/g)||[]).map(x=>x.slice(1)),m=f[7].replace(/\s*#\S+/g,'').trim(),i=m.indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:m,kw,dl:((i<0?m:m.slice(0,i))+' '+kw.join(' ')).toLowerCase(),g:f[9]}})}
+    if(fz)FIGS=fz.figs.filter(f=>f[7]&&!/^(족짤|글 상자|QR)/.test(f[7])&&LEC.has(f[1])).map(f=>{const kw=(f[7].match(/#\S+/g)||[]).map(x=>x.slice(1).replace(/_/g,' ')),m=f[7].replace(/\s*#\S+/g,'').trim(),i=m.indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:m,kw,dl:((i<0?m:m.slice(0,i))+' '+kw.join(' ')).toLowerCase(),g:f[9]}})}
   SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
 })()}
 function showLoad(a,b){const el=$('#ld');if(el)el.textContent=`자료 불러오는 중… ${a}/${b}`}
