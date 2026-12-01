@@ -110,11 +110,17 @@ k{color:var(--kw);font-weight:600}
 .tl mark::selection{background:rgba(255,200,0,.55)}
 .tl mark{background:rgba(255,222,40,.5);color:transparent;border-radius:2px}
 .tl mark.cur{background:rgba(255,170,0,.6)}
-.zoom{position:fixed;right:24px;bottom:20px;z-index:6;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d5d9e0;border-radius:8px;padding:7px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:13.5px;color:#444;user-select:none}
-.zoom a{display:grid;place-items:center;width:30px;height:30px;color:var(--navy);border-radius:6px;transition:background .15s}
-.zoom a:hover{background:#EEF2F8}
-.zoom input{width:130px;accent-color:var(--navy);cursor:pointer}
-.zoom #zp{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.zoom{position:fixed;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:6px;background:#f3f4f6;padding:4px 14px 4px 10px;font-size:13px;color:#555;user-select:none}
+.zoom a{display:grid;place-items:center;width:24px;height:24px;color:#666}
+.zoom a:hover{color:#222}
+.zoom .rg{position:relative;display:flex;align-items:center;width:120px;height:20px}
+.zoom .rg:after{content:'';position:absolute;left:calc(33.33% + 1px);top:5px;width:1px;height:10px;background:#888;pointer-events:none}
+.zoom input{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;cursor:pointer}
+.zoom input::-webkit-slider-runnable-track{height:1px;background:#888}
+.zoom input::-moz-range-track{height:1px;background:#888}
+.zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:16px;background:#666;border:0;border-radius:1px;margin-top:-8px}
+.zoom input::-moz-range-thumb{width:7px;height:16px;background:#666;border:0;border-radius:1px}
+.zoom #zp{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;margin-left:4px}
 .msg{padding:60px 0;text-align:center;color:#777}
 .fbox{position:absolute;border:4px solid #FFAA00;border-radius:6px;margin:-8px;padding:8px;box-sizing:content-box;pointer-events:none;z-index:2}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:16px}.grid.big{grid-template-columns:repeat(4,1fr);gap:24px;margin-top:8px}
@@ -307,9 +313,9 @@ async function renderViewer(a){
   // 확대·축소
   let zoom=100;try{zoom=+localStorage.getItem('avisn_zoom')||100}catch{}
   const baseW=()=>Math.min(820,pp.clientWidth-24);
-  const MAG=(minus)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6${minus?'':'M10.5 7.5v6'}"/></svg>`;
+  const MAG=(minus)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6${minus?'':'M10.5 7.5v6'}"/></svg>`;
   const zb=document.createElement('div');zb.className='zoom';
-  zb.innerHTML=`<a id="zo" title="축소">${MAG(true)}</a><input type="range" id="zr" min="50" max="200" step="10" list="zt"><datalist id="zt"><option value="100"></option></datalist><a id="zi" title="확대">${MAG(false)}</a><span id="zp"></span>`;
+  zb.innerHTML=`<a id="zo" title="축소">${MAG(true)}</a><span class="rg"><input type="range" id="zr" min="50" max="200" step="10"></span><a id="zi" title="확대">${MAG(false)}</a><span id="zp"></span>`;
   $('.vw').append(zb);
   function setZoom(z,keep=true){z=Math.max(50,Math.min(200,Math.round(z/10)*10));
     const c=cur(),el=els[c-1],r=el?(innerHeight*.35-el.getBoundingClientRect().top)/el.offsetHeight:0;
