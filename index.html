@@ -54,7 +54,8 @@ k{color:var(--kw);font-weight:600}
 .wrap{max-width:1140px;margin:0 auto;padding:30px 40px 60px}
 .kw{font-size:21px;font-weight:500;padding-bottom:16px;border-bottom:2px solid #333}
 .kw k{font-size:27px;font-weight:700}.kw small{font-size:15px;color:#555}
-.shelf{display:block;width:min(560px,92vw);height:200px;margin:22px auto 0}
+.shelf{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.ldm{position:relative;z-index:1;gap:18px}.ldm .none{padding:0}
 .tabs{display:flex;border-bottom:1px solid #ccd2dc;margin-top:18px}
 .tabs a{padding:10px 22px;font-size:16px;color:#555;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a.on{color:var(--navy);font-weight:700;border-color:var(--navy)}
@@ -273,24 +274,23 @@ function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(a
 
 let user=null;
 
-function shelf(cv){if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);
-  const cx=W/2,cy=H*0.44,LV=4,SP=0.55;
-  const P=(z,sd,v)=>{const k=0.9/z;return [cx+sd*W*(0.075+0.4*k),cy+(v-0.5)*H*1.5*k]};
-  const rnd=i=>{const a=Math.sin(i*127.1+311.7)*43758.5453;return a-Math.floor(a)};
+function shelf(cv){if(!cv)return;const r=devicePixelRatio||1,x=cv.getContext('2d');let W=0,H=0;
+  const LV=4,SP=0.5,rnd=i=>{const a=Math.sin(i*127.1+311.7)*43758.5453;return a-Math.floor(a)};
+  const fit=()=>{if(W===innerWidth&&H===innerHeight)return;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0)};
+  const P=(z,sd,v)=>{const k=0.9/z,b=Math.min(Math.max(210,W*0.17),W*0.36);return [W/2+sd*(b+W*0.45*k),H/2+(v-0.5)*H*1.1*k]};
   const ln=(a,b)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
-  function seg(z0,z1,sd,id){const f=Math.min(1,(10-z1)/2.5)*Math.min(1,z0/0.6);if(f<=0)return;const a=0.75*f;
-    x.lineWidth=0.7;x.strokeStyle=`rgba(0,32,91,${a})`;for(let l=0;l<=LV;l++)ln(P(z0,sd,l/LV),P(z1,sd,l/LV));ln(P(z1,sd,0),P(z1,sd,1));
+  function seg(z0,z1,sd,id){const f=Math.min(1,(10-z1)/3)*Math.min(1,(z0-0.25)/0.5);if(f<=0)return;const a=0.55*f;
+    x.lineWidth=0.8;x.strokeStyle=`rgba(0,32,91,${a})`;for(let l=0;l<=LV;l++)ln(P(z0,sd,l/LV),P(z1,sd,l/LV));ln(P(z1,sd,0),P(z1,sd,1));
     for(let l=0;l<LV;l++){let u=0.04,k=0;while(u<0.96){const wd=0.05+rnd(id*31+l*7+k)*0.07,ht=0.55+rnd(id*13+l*5+k*3)*0.38,z=z0+(z1-z0)*u,lo=(l+1)/LV-0.02,hi=lo-ht/LV,bl=rnd(id*7+l*3+k*11)<0.1;
-      x.strokeStyle=`rgba(${bl?'36,87,197':'0,32,91'},${a*(0.35+rnd(id+k*5+l)*0.45)})`;x.lineWidth=0.6;ln(P(z,sd,lo),P(z,sd,hi));u+=wd;k++}}}
-  function fr(n){if(!cv.isConnected)return;const t=n/1000*SP,fl=Math.floor(t),off=t-fl;x.clearRect(0,0,W,H);
-    x.strokeStyle='rgba(0,32,91,.14)';x.lineWidth=0.6;for(const sd of[-1,1])ln(P(0.5,sd,1),P(12,sd,1));
-    for(let i=10;i>=0;i--){const z0=i-off,z1=z0+1;if(z0<0.3)continue;const id=i+fl;seg(z0,z1,-1,id*2);seg(z0,z1,1,id*2+1)}
-    x.fillStyle='rgba(36,87,197,.9)';x.beginPath();x.arc(cx,cy,1.6,0,7);x.fill();requestAnimationFrame(fr)}
+      x.strokeStyle=`rgba(${bl?'36,87,197':'0,32,91'},${a*(0.35+rnd(id+k*5+l)*0.45)})`;x.lineWidth=0.7;ln(P(z,sd,lo),P(z,sd,hi));u+=wd;k++}}}
+  function fr(n){if(!cv.isConnected)return;fit();const t=n/1000*SP,fl=Math.floor(t),off=t-fl;x.clearRect(0,0,W,H);
+    for(let i=10;i>=0;i--){const z0=i-off,z1=z0+1;if(z0<0.25)continue;const id=i+fl;seg(z0,z1,-1,id*2);seg(z0,z1,1,id*2+1)}
+    requestAnimationFrame(fr)}
   requestAnimationFrame(fr)}
 async function render(){
   if(!user)return;
   const {p,a}=parse();
-  if(!PAGES.length){app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div><canvas id="shelf" class="shelf"></canvas><p class="none" id="ld">자료 불러오는 중…</p></div>`;shelf($('#shelf'));
+  if(!PAGES.length){app.innerHTML=`<canvas id="shelf" class="shelf"></canvas><div class="main ldm"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…</p></div>`;shelf($('#shelf'));
     try{await loadAll()}catch(e){app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="err">자료를 불러오지 못했어요 (${esc(e.code||e.message)})</p></div>`;return}}
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
