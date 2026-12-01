@@ -110,7 +110,7 @@ k{color:var(--kw);font-weight:600}
 .tl mark::selection{background:rgba(255,200,0,.55)}
 .tl mark{background:rgba(255,222,40,.5);color:transparent;border-radius:2px}
 .tl mark.cur{background:rgba(255,170,0,.6)}
-.zoom{position:fixed;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:6px;background:#f3f4f6;padding:4px 14px 4px 10px;font-size:13px;color:#555;user-select:none}
+.zoom{display:flex;align-items:center;gap:6px}
 .zoom a{display:grid;place-items:center;width:24px;height:24px;color:#666}
 .zoom a:hover{color:#222}
 .zoom .rg{position:relative;display:flex;align-items:center;width:120px;height:20px}
@@ -121,6 +121,22 @@ k{color:var(--kw);font-weight:600}
 .zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:16px;background:#666;border:0;border-radius:1px;margin-top:-8px}
 .zoom input::-moz-range-thumb{width:7px;height:16px;background:#666;border:0;border-radius:1px}
 .zoom #zp{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;margin-left:4px}
+.vbar{position:fixed;left:0;right:0;bottom:0;height:38px;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 8px;background:#f3f4f6;border-top:1px solid #dcdfe4;font-size:13px;color:#555;user-select:none}
+.vbar .pn{display:flex;align-items:center;gap:2px}
+.vbar .pn a{display:grid;place-items:center;width:28px;height:28px;color:#666;border-radius:4px;cursor:pointer}
+.vbar .pn a:hover{color:#222;background:#e6e8ec}
+.vbar .pn a.tg.on{color:var(--navy)}
+.vbar .vs{width:1px;height:18px;background:#d0d4da;margin:0 6px}
+.vbar .pn input{width:44px;height:24px;text-align:center;border:1px solid #c9cdd4;border-radius:3px;font:inherit;margin:0 6px;background:#fff;color:#222}
+.vbar .pn span{color:#777}
+.side{position:fixed;left:0;width:200px;bottom:38px;z-index:5;display:none;overflow-y:auto;background:#f3f4f6;border-right:1px solid #dcdfe4;padding:16px 0 8px;outline:none}
+.vw.so .side{display:block}.vw.so .pages{margin-left:200px}
+.th{display:block;width:118px;margin:0 auto 16px;text-align:center;font-size:12px;color:#666;cursor:pointer}
+.th .ti{background:#fff;border:1px solid #d5d9e0;margin-bottom:6px;overflow:hidden}
+.th .ti img{width:100%;height:100%;display:block}
+.th:hover .ti{border-color:#9aa3b1}
+.th.on .ti{outline:2px solid var(--navy);outline-offset:2px;border-color:transparent}
+.th.on{color:var(--navy);font-weight:600}
 .msg{padding:60px 0;text-align:center;color:#777}
 .fbox{position:absolute;border:4px solid #FFAA00;border-radius:6px;margin:-8px;padding:8px;box-sizing:content-box;pointer-events:none;z-index:2}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:16px}.grid.big{grid-template-columns:repeat(4,1fr);gap:24px;margin-top:8px}
@@ -310,21 +326,41 @@ async function renderViewer(a){
         if(hits.length){hits.sort((p,q)=>p[0]-q[0]);let o='',c=0;for(const [p0,p1] of hits){if(p0<c)continue;o+=esc(str.slice(c,p0))+'<mark>'+esc(str.slice(p0,p1))+'</mark>';c=p1}inner=o+esc(str.slice(c))}}
       h+=`<span style="left:${x*s}px;top:${y*s}px;height:${fs*1.05}px;font-size:${fs}px;font-family:sans-serif;transform:scaleX(${(w*s)/mw})">${inner}</span>`}
     tl.innerHTML=h}}
+  // 아래 막대: 쪽 이동 + 확대·축소, 왼쪽 쪽 목록
+  const N0=els.length,SV=(d,w=2)=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const MAG=(minus)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6${minus?'':'M10.5 7.5v6'}"/></svg>`;
+  const bar=document.createElement('div');bar.className='vbar';
+  bar.innerHTML=`<div class="pn"><a class="tg" id="sg" title="쪽 목록">${SV('M4 5h16v14H4zM9 5v14',1.8)}</a><span class="vs"></span><a id="pf" title="처음 쪽">${SV('M18 6l-6 6 6 6M7 6v12')}</a><a id="pv" title="이전 쪽">${SV('M15 6l-6 6 6 6')}</a><input id="pi" inputmode="numeric" aria-label="쪽 번호"><span>/ ${N0}</span><a id="pnx" title="다음 쪽">${SV('M9 6l6 6-6 6')}</a><a id="pl" title="마지막 쪽">${SV('M6 6l6 6-6 6M17 6v12')}</a></div>
+   <div class="zoom"><a id="zo" title="축소">${MAG(true)}</a><span class="rg"><input type="range" id="zr" min="50" max="200" step="10"></span><a id="zi" title="확대">${MAG(false)}</a><span id="zp"></span></div>`;
+  const side=document.createElement('div');side.className='side';side.tabIndex=0;
+  $('.vw').append(side,bar);
+  const vw=$('.vw'),hdr=()=>$('.vt').offsetHeight;
+  side.style.top=hdr()+'px';
+  function goto(n,focusSide){n=Math.max(1,Math.min(N0,n));const el=els[n-1];window.scrollTo(0,el.getBoundingClientRect().top+scrollY-hdr()-14);syncPage(n);if(focusSide)side.focus({preventScroll:true})}
+  let thumbs=null;
+  function buildThumbs(){if(thumbs)return;thumbs=T.pages.map((pg,i)=>{const t=document.createElement('a');t.className='th';t.dataset.p=i+1;t.innerHTML=`<div class="ti" style="aspect-ratio:${pg.w}/${pg.h}"></div>${i+1}`;t.onclick=()=>goto(i+1,true);side.append(t);return t});
+    const tio=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;tio.unobserve(e.target);const im=document.createElement('img');im.alt='';im.src=await imgURL(lid,e.target.dataset.p);e.target.firstChild.append(im)}),{root:side,rootMargin:'300px'});thumbs.forEach(t=>tio.observe(t))}
+  let lastP=0;
+  function syncPage(n=cur()){if($('#pi')!==document.activeElement)$('#pi').value=n;if(thumbs&&n!==lastP){thumbs.forEach(t=>t.classList.toggle('on',+t.dataset.p===n));const t=thumbs[n-1],sr=side.getBoundingClientRect(),tr=t.getBoundingClientRect();if(tr.top<sr.top||tr.bottom>sr.bottom)side.scrollTop+=tr.top-sr.top-sr.height/2+tr.height/2}lastP=n}
+  function setSide(open){vw.classList.toggle('so',open);$('#sg').classList.toggle('on',open);if(open){buildThumbs();lastP=0;syncPage()}try{localStorage.setItem('avisn_side',open?'1':'0')}catch{}setZoom(zoom)}
+  $('#sg').onclick=()=>setSide(!vw.classList.contains('so'));
+  $('#pf').onclick=()=>goto(1);$('#pl').onclick=()=>goto(N0);$('#pv').onclick=()=>goto(cur()-1);$('#pnx').onclick=()=>goto(cur()+1);
+  $('#pi').onkeydown=e=>{if(e.key==='Enter'){goto(+e.target.value||1);e.target.blur()}};$('#pi').onblur=()=>syncPage();
+  side.onkeydown=e=>{const k=e.key;if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'){e.preventDefault();goto(cur()+1)}else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'){e.preventDefault();goto(cur()-1)}else if(k==='Home'){e.preventDefault();goto(1)}else if(k==='End'){e.preventDefault();goto(N0)}};
+  window.onkeydown=e=>{if(parse().p!=='/v'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||document.activeElement===side)return;if(e.key==='ArrowRight'){e.preventDefault();goto(cur()+1)}else if(e.key==='ArrowLeft'){e.preventDefault();goto(cur()-1)}};
   // 확대·축소
   let zoom=100;try{zoom=+localStorage.getItem('avisn_zoom')||100}catch{}
   const baseW=()=>Math.min(820,pp.clientWidth-24);
-  const MAG=(minus)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6${minus?'':'M10.5 7.5v6'}"/></svg>`;
-  const zb=document.createElement('div');zb.className='zoom';
-  zb.innerHTML=`<a id="zo" title="축소">${MAG(true)}</a><span class="rg"><input type="range" id="zr" min="50" max="200" step="10"></span><a id="zi" title="확대">${MAG(false)}</a><span id="zp"></span>`;
-  $('.vw').append(zb);
   function setZoom(z,keep=true){z=Math.max(50,Math.min(200,Math.round(z/10)*10));
     const c=cur(),el=els[c-1],r=el?(innerHeight*.35-el.getBoundingClientRect().top)/el.offsetHeight:0;
     zoom=z;pp.style.setProperty('--pw',(baseW()*z/100)+'px');$('#zr').value=z;$('#zp').textContent=z+'%';
     try{localStorage.setItem('avisn_zoom',z)}catch{}
     layout();if(keep&&el)window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*.35+r*el.offsetHeight)}
   $('#zo').onclick=()=>setZoom(zoom-10);$('#zi').onclick=()=>setZoom(zoom+10);$('#zr').oninput=e=>setZoom(+e.target.value);
+  let sideOpen=false;try{sideOpen=localStorage.getItem('avisn_side')==='1'&&innerWidth>900}catch{}
+  vw.classList.toggle('so',sideOpen);$('#sg').classList.toggle('on',sideOpen);if(sideOpen)buildThumbs();
   setZoom(zoom,false);
-  let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>setZoom(zoom),200)};
+  let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{side.style.top=hdr()+'px';setZoom(zoom)},200)};
   const marks=()=>[...pp.querySelectorAll('mark')];let mi=-1;
   const nv=$('#nv'),N=els.length;
   function cur(){const y=innerHeight*.35;let c=1;for(const d of els){if(d.getBoundingClientRect().top<y)c=+d.dataset.p}return c}
@@ -333,7 +369,7 @@ async function renderViewer(a){
     const mu=$('#mu'),md=$('#md');if(mu)mu.onclick=()=>jump(-1);if(md)md.onclick=()=>jump(1)}
   function jump(dir){const m=marks();if(!m.length)return;if(mi<0){const y=innerHeight*.35;mi=m.findIndex(x=>x.getBoundingClientRect().top>y);if(dir<0)mi=(mi<0?m.length:mi)-1;if(mi<0)mi=dir>0?0:m.length-1}else mi=(mi+dir+m.length)%m.length;
     m.forEach(x=>x.classList.remove('cur'));m[mi].classList.add('cur');m[mi].scrollIntoView({block:'center'});upd()}
-  window.onscroll=()=>{if(parse().p==='/v')upd()};
+  window.onscroll=()=>{if(parse().p==='/v'){upd();syncPage()}};
   const target=els[Math.min(start,N)-1];
   if(FIG){requestAnimationFrame(()=>{const b=pp.querySelector('.fbox');(b||target).scrollIntoView({block:'center'});const m=marks(),fp=els.indexOf(target);let k=m.findIndex(x=>els.indexOf(x.closest('.pgx'))>=fp);if(k<0&&m.length)k=0;if(k>=0){mi=k;m[k].classList.add('cur')}upd()});return}
   requestAnimationFrame(()=>{const m=target.querySelector('mark');if(m){m.classList.add('cur');mi=marks().indexOf(m);m.scrollIntoView({block:'center'})}else target.scrollIntoView();upd()});
