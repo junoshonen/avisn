@@ -105,8 +105,9 @@ k{color:var(--kw);font-weight:600}
 .pgx img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pgx .lab{position:absolute;left:-58px;top:0;font-size:13px;color:#888}
 .tl{position:absolute;inset:0;line-height:1;overflow:hidden}
-.tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
-.tl span::selection,.tl mark::selection{background:rgba(36,87,197,.3)}
+.tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text;overflow:hidden;line-height:1}
+.tl ::selection{background:rgba(36,87,197,.16)}
+.tl mark::selection{background:rgba(255,200,0,.55)}
 .tl mark{background:rgba(255,222,40,.5);color:transparent;border-radius:2px}
 .tl mark.cur{background:rgba(255,170,0,.6)}
 .msg{padding:60px 0;text-align:center;color:#777}
@@ -296,7 +297,7 @@ async function renderViewer(a){
     for(const [str,x,y,w,fh] of pg.items){const fs=fh*s;meas.font=`${fs}px sans-serif`;const mw=meas.measureText(str).width||1;
       let inner=esc(str);if(terms.length){const lo=str.toLowerCase();const hits=[];for(const t of terms){let j=lo.indexOf(t);while(j>=0){hits.push([j,j+t.length]);j=lo.indexOf(t,j+t.length)}}
         if(hits.length){hits.sort((p,q)=>p[0]-q[0]);let o='',c=0;for(const [p0,p1] of hits){if(p0<c)continue;o+=esc(str.slice(c,p0))+'<mark>'+esc(str.slice(p0,p1))+'</mark>';c=p1}inner=o+esc(str.slice(c))}}
-      h+=`<span style="left:${x*s}px;top:${y*s}px;font-size:${fs}px;font-family:sans-serif;transform:scaleX(${(w*s)/mw})">${inner}</span>`}
+      h+=`<span style="left:${x*s}px;top:${y*s}px;height:${fs*1.05}px;font-size:${fs}px;font-family:sans-serif;transform:scaleX(${(w*s)/mw})">${inner}</span>`}
     tl.innerHTML=h}}
   layout();let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(layout,200)};
   const marks=()=>[...pp.querySelectorAll('mark')];let mi=-1;
