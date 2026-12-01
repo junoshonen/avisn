@@ -210,6 +210,14 @@ import {firebaseConfig,DOMAIN} from './config.js';
 
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),st=getStorage(fb);
 const $=s=>document.querySelector(s),app=$('#app');
+// 로고와 부제 끝을 맞춤: 부제 글자 크기를 로고 폭에 맞게 조절
+function fitLogos(){document.querySelectorAll('.lt').forEach(t=>{const sm=t.parentElement.querySelector('small');if(!sm)return;
+  sm.style.fontSize='';sm.style.whiteSpace='nowrap';sm.style.display='block';const ls=parseFloat(getComputedStyle(t).letterSpacing)||0;
+  const wl=t.getBoundingClientRect().width-ls,r=document.createRange();r.selectNodeContents(sm);const ws=r.getBoundingClientRect().width;
+  if(wl>0&&ws>0){const fs=parseFloat(getComputedStyle(sm).fontSize);sm.style.fontSize=(fs*wl/ws).toFixed(2)+'px';sm.style.letterSpacing=getComputedStyle(sm).letterSpacing}
+  t.style.marginRight=(-ls)+'px'})}
+new MutationObserver(()=>fitLogos()).observe(app,{childList:true});document.fonts&&document.fonts.ready.then(fitLogos);addEventListener('resize',fitLogos);
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SEARCH_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg>';
 const TITLE='AVISN',SUBT='Archive & Visual Index of Study Notes';
@@ -293,7 +301,7 @@ const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이�
 const normT=t=>t==='kw'||!t?'all':t;
 function searchBox(q='',t='all'){t=normT(t);return `<form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="검색어를 입력하세요" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>`}
 function bindSearch(){const f=$('#sf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;go('/s',{q,t:$('#st').value,tab:$('#st').value})}}
-const topBar=(q,t)=>`<div class="top"><a class="l" href="#/">${TITLE}<small>${SUBT}</small></a>${searchBox(q,t)}</div>`;
+const topBar=(q,t)=>`<div class="top"><a class="l" href="#/"><span class="lt">${TITLE}</span><small>${SUBT}</small></a>${searchBox(q,t)}</div>`;
 function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
 
 let user=null;
@@ -314,12 +322,12 @@ function shelf(cv){if(!cv)return;const r=devicePixelRatio||1,x=cv.getContext('2d
 async function render(){
   if(!user)return;
   const {p,a}=parse();
-  if(!PAGES.length){app.innerHTML=`<canvas id="shelf" class="shelf"></canvas><div class="main ldm"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…</p></div>`;shelf($('#shelf'));
-    try{await loadAll()}catch(e){app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div><p class="err">자료를 불러오지 못했어요 (${esc(e.code||e.message)})</p></div>`;return}}
+  if(!PAGES.length){app.innerHTML=`<canvas id="shelf" class="shelf"></canvas><div class="main ldm"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…</p></div>`;shelf($('#shelf'));
+    try{await loadAll()}catch(e){app.innerHTML=`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div><p class="err">자료를 불러오지 못했어요 (${esc(e.code||e.message)})</p></div>`;return}}
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
   if(p==='/d')return renderDisease(a);
-  app.innerHTML=`<div class="main"><div class="logo">${TITLE}<small>${SUBT}</small></div>${searchBox()}</div>`;bindTop();$('#sq').focus();
+  app.innerHTML=`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>${searchBox()}</div>`;bindTop();$('#sq').focus();
 }
 
 // ---------- 결과 ----------
@@ -390,7 +398,7 @@ const meas=document.createElement('canvas').getContext('2d');
 async function renderViewer(a){
   const lid=+a.l,start=+a.p||1,q=a.q||'',L=LEC.get(lid);
   if(!L){app.innerHTML=topBar(q,'all')+'<div class="wrap"><div class="none">강의를 찾을 수 없어요</div></div>';return bindTop()}
-  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/">${TITLE}<small>${SUBT}</small></a></div>
+  app.innerHTML=`<div class="vw"><div class="vt"><div class="top"><a class="l" href="#/"><span class="lt">${TITLE}</span><small>${SUBT}</small></a></div>
   <div class="eh"><div class="eht"><a class="bk" id="bk" title="검색결과로" aria-label="검색결과로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a><div><b>${esc(L.title)}</b>&nbsp;&nbsp;<span>교수님: ${esc(L.prof)} | 과목: ${esc(L.sub)}</span></div></div><div class="nav" id="nv">불러오는 중…</div></div></div><div class="pages" id="pp"></div></div>`;
   $('#bk').onclick=()=>history.length>1?history.back():go('/',{});
   let T;try{T=await fetchJSON(`pages/${lid}/t.json`)}catch(e){$('#pp').innerHTML=`<div class="msg">이 족보의 원본이 아직 올라가지 않았어요</div>`;$('#nv').textContent='';return}
@@ -467,7 +475,7 @@ function junkHelp(){const o=document.createElement('div');o.className='mo';
   <div class="mbw"><button class="mb" id="mx">확인</button></div></div>`;
   document.body.append(o);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};$('#mx').onclick=close;document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
 function gate(msg='',sent=''){
-  app.innerHTML=`<div class="main gate"><div class="logo">${TITLE}<small>${SUBT}</small></div>`+(sent?
+  app.innerHTML=`<div class="main gate"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>`+(sent?
    `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>메일함에서 링크를 누르면 바로 들어가져요.</p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
    `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form>`)+
    (msg?`<p class="err">${msg}</p>`:'')+'<a class="help" id="hp">메일이 오지 않나요?</a></div>';
