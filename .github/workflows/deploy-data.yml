@@ -1,0 +1,35 @@
+name: deploy-data
+on:
+  push:
+    branches: [main]
+    paths: ['deploy/**']
+  workflow_dispatch:
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decrypt
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: |
+          mkdir -p out
+          for f in deploy/*.enc; do
+            n=$(basename "$f" .enc)
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:DATA_KEY -in "$f" -out "out/$n"
+          done
+          ls -la out
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Upload to Firebase Storage
+        run: |
+          B=gs://edith-b0c89.firebasestorage.app/data
+          for f in out/*; do
+            case "$f" in
+              *.json) cc="no-cache" ;;
+              *) cc="private, max-age=3600" ;;
+            esac
+            gcloud storage cp "$f" "$B/$(basename "$f")" --cache-control="$cc"
+          done
