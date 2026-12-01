@@ -348,8 +348,8 @@ window.addEventListener('hashchange',render);
 const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이미지'],['dz','질환']];
 const normT=t=>t==='kw'||!t?'all':t;
 const AIBTN='<button type="button" class="aib" id="aib" aria-label="AI 검색" title="AI 검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></button>';
-let AIMODE=(()=>{try{return sessionStorage.getItem('avisn_ai')==='1'}catch(e){return false}})();
-function setAI(v,anim){AIMODE=v;try{sessionStorage.setItem('avisn_ai',v?'1':'0')}catch(e){}document.body.classList.toggle('aimode',v);const m=document.querySelector('.sbw .sb');if(anim&&m){m.classList.remove('wob');void m.offsetWidth;m.classList.add('wob')}const sq=$('#sq');if(sq)sq.placeholder=v?'문장으로 물어보세요':'검색어를 입력하세요'}
+let AIMODE=false;
+function setAI(v,anim){AIMODE=v;document.body.classList.toggle('aimode',v);const m=document.querySelector('.sbw .sb');if(anim&&m){m.classList.remove('wob');void m.offsetWidth;m.classList.add('wob')}const sq=$('#sq');if(sq)sq.placeholder=v?'문장으로 물어보세요':'검색어를 입력하세요'}
 function searchBox(q='',t='all'){t=normT(t);return `<div class="sbw"><form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="${AIMODE?'문장으로 물어보세요':'검색어를 입력하세요'}" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>${AIBTN}</div>`}
 function bindSearch(){const f=$('#sf');if(!f)return;document.body.classList.toggle('aimode',AIMODE);const ab=$('#aib');if(ab)ab.onclick=()=>setAI(!AIMODE,true);
   f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;const t=$('#st').value;go('/s',AIMODE?{q,t,tab:t,ai:'?'}:{q,t,tab:t})}}
