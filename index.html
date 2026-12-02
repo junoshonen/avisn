@@ -84,14 +84,14 @@ k{color:var(--kw);font-weight:600}
 .aib:hover{border-color:var(--navy)}.top .aib{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
 body.aimode .aib{background:linear-gradient(135deg,#4f8bff,#a77bff);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(120,120,255,.5)}
 body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s;
- background:radial-gradient(closest-side,rgba(127,178,255,.55),transparent) 8% 20%/50% 50% no-repeat,radial-gradient(closest-side,rgba(181,156,255,.5),transparent) 88% 30%/46% 46% no-repeat,radial-gradient(closest-side,rgba(142,230,255,.5),transparent) 45% 95%/44% 44% no-repeat;filter:blur(30px);animation:aur 14s ease-in-out infinite alternate}
+ background:radial-gradient(closest-side,rgba(127,178,255,.55),transparent) 8% 20%/50% 50% no-repeat,radial-gradient(closest-side,rgba(181,156,255,.5),transparent) 88% 30%/46% 46% no-repeat,radial-gradient(closest-side,rgba(142,230,255,.5),transparent) 45% 95%/44% 44% no-repeat;animation:aur 14s ease-in-out infinite alternate}
 @keyframes aur{to{background-position:14% 14%,82% 38%,52% 88%}}
 body.aimode:before{opacity:1;transition:opacity 1.4s .15s}
 body.aimode{background:#f7f8ff}
 @property --g1{syntax:'<color>';inherits:false;initial-value:#00205B}@property --g2{syntax:'<color>';inherits:false;initial-value:#00205B}@property --g3{syntax:'<color>';inherits:false;initial-value:#00205B}@property --bb{syntax:'<color>';inherits:true;initial-value:#00205B}
-.main .sb{--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;border-color:transparent;overflow:hidden;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s,--g2 1.1s .1s,--g3 1.1s .2s,--bb 1s,border-radius 1.1s ease-in-out,box-shadow 1.2s}
+.main .sb{--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;border-color:transparent;overflow:hidden;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s ease-in,--g2 1.1s ease-in,--g3 1.1s ease-in,--bb 1.1s ease-in,border-radius 1.1s ease-in-out,box-shadow 1.1s}
 .main .sb button{background:var(--bb)}.main .sb button svg{transition:stroke 1s}body.aimode .main .sb button svg{stroke:#4f6bff}
-body.aimode .main .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:30px;box-shadow:0 6px 24px rgba(80,110,255,.22)}
+body.aimode .main .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:30px;transition:--g1 1.1s ease-out,--g2 1.1s ease-out .1s,--g3 1.1s ease-out .2s,--bb 1.1s ease-out,border-radius 1.1s ease-in-out,box-shadow 1.1s;box-shadow:0 6px 24px rgba(80,110,255,.22)}
 @keyframes aimv{to{background-position:0 0,300% 0}}
 .main .sel{max-width:300px;transition:max-width .9s cubic-bezier(.5,0,.2,1),opacity .5s,border-color .5s;overflow:hidden}
 body.aimode .main .sel{max-width:0;opacity:0;border-color:transparent}
@@ -103,7 +103,7 @@ body.aimode .main .sel{max-width:0;opacity:0;border-color:transparent}
 .aic .chip{border-radius:14px;opacity:0;animation:aiup .4s forwards}.aic .chip:nth-child(3){animation-delay:.05s}.aic .chip:nth-child(4){animation-delay:.12s}.aic .chip:nth-child(5){animation-delay:.19s}.aic .chip:nth-child(6){animation-delay:.26s}.aic .chip:nth-child(7){animation-delay:.33s}.aic .chip:nth-child(8){animation-delay:.4s}
 @keyframes aiup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 body.aimode .r{animation:aiup .5s both}
-@media(max-width:600px){.aib{width:36px;height:36px}.sbw{gap:8px}}
+@media(max-width:600px){body.aimode .main .sb{border-radius:23px}.aib{width:36px;height:36px}.sbw{gap:8px}}
 .main .logo .lt,.top .l .lt{-webkit-background-clip:text;background-clip:text;transition:color 1.3s .1s}.main .logo .lt{background-image:linear-gradient(90deg,#3e6dff,#8b63ff,#3fc2ff)}.main .logo small{transition:color 1.3s}
 body.aimode .main .logo .lt{color:rgba(11,31,92,0)}
 body.aimode .main .logo small{color:#7a7fb0}
@@ -111,9 +111,9 @@ body.aimode .main .logo small{color:#7a7fb0}
 .top .l .lt{background-image:linear-gradient(90deg,#3e6dff,#8b63ff,#3fc2ff)}body.aimode .top .l .lt{color:rgba(255,255,255,0)}
 body.aimode .top{background-color:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(120,130,255,.35);box-shadow:0 4px 18px rgba(70,90,200,.12);position:relative;z-index:2}
 body.aimode .top .l small{color:#7a7fb0}
-.top .sb{border:2px solid transparent;overflow:hidden;--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s,--g2 1.1s .1s,--g3 1.1s .2s,border-radius 1.1s ease-in-out,box-shadow 1.2s}
-.top .sb button{background:var(--bb);transition:--bb 1s}.top .sb button svg{transition:stroke 1s}
-body.aimode .top .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:26px;box-shadow:0 4px 18px rgba(80,110,255,.2)}body.aimode .top .sb button svg{stroke:#4f6bff}body.aimode .top .sel{border-right-color:#e3e6f2}
+.top .sb{border:2px solid transparent;overflow:hidden;--g1:#00205B;--g2:#00205B;--g3:#00205B;--bb:#00205B;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1)) 0 0/300% 100% border-box;animation:aimv 4s linear infinite;transition:--g1 1.1s ease-in,--g2 1.1s ease-in,--g3 1.1s ease-in,--bb 1.1s ease-in,border-radius 1.1s ease-in-out,box-shadow 1.1s}
+.top .sb button{background:var(--bb)}.top .sb button svg{transition:stroke 1s}
+body.aimode .top .sb{--g1:#4f8bff;--g2:#a77bff;--g3:#4fd7ff;--bb:rgba(255,255,255,0);border-radius:23px;box-shadow:0 4px 18px rgba(80,110,255,.2)}body.aimode .top .sb button svg{stroke:#4f6bff}body.aimode .top .sel{border-right-color:#e3e6f2}
 body.aimode .top .aib{box-shadow:0 0 12px rgba(120,120,255,.5)}
 .msel{position:relative;display:inline-block}
 .msb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;height:38px;padding:0 12px;border:1px solid #ccd2dc;background:#fff;font:inherit;font-size:15px;color:#1a1a1a;cursor:pointer}
