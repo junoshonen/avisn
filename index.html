@@ -44,6 +44,7 @@ body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;
 .mnd a{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;color:var(--navy);font-weight:500;font-size:15px;transition:background .15s}
 .mnd a:hover{background:#f2f5fb}
 .mnd a i{width:38px;height:38px;border-radius:10px;background:#eef2fb;display:grid;place-items:center;flex:none}
+.mnd a img{width:38px;height:38px;border-radius:10px;flex:none;display:block}
 .mnd a i svg{width:21px;height:21px;fill:none;stroke:var(--kw);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.mnb{top:10px;left:10px}}
 /* 메인 */
@@ -405,10 +406,10 @@ async function render(){
 
 // ---------- 왼쪽 메뉴 ----------
 const LINKS=[
- ['Daily Anatomy','https://junoshonen.github.io/Daily_anatomy_web/','<circle cx="12" cy="4.5" r="2.2"/><path d="M8 8.5h8l-1 6h-1.5L13 21h-2l-.5-6.5H9z"/><path d="M8 8.5 5.5 14M16 8.5l2.5 5.5"/>'],
+ ['Daily Anatomy','https://junoshonen.github.io/Daily_anatomy_web/','icons/da.svg'],
  ['PokeStudy','https://junoshonen.github.io/PokeStudy/','<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>'],
- ['족보타이머','https://junoshonen.github.io/Jokbo-timer/','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/>']];
-const menuHTML=()=>`<button class="mnb" id="mnb" aria-label="메뉴"><span></span></button><div class="mnov" id="mnov"></div><nav class="mnd" id="mnd"><h3>LINK</h3>${LINKS.map(([n,u,ic])=>`<a href="${u}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24">${ic}</svg></i>${n}</a>`).join('')}</nav>`;
+ ['족보타이머','https://junoshonen.github.io/Jokbo-timer/','icons/timer.png']];
+const menuHTML=()=>`<button class="mnb" id="mnb" aria-label="메뉴"><span></span></button><div class="mnov" id="mnov"></div><nav class="mnd" id="mnd"><h3>LINK</h3>${LINKS.map(([n,u,ic])=>`<a href="${u}" target="_blank" rel="noopener">${ic.endsWith('.svg')||ic.endsWith('.png')?`<img src="${ic}" alt="">`:`<i><svg viewBox="0 0 24 24">${ic}</svg></i>`}${n}</a>`).join('')}</nav>`;
 function bindMenu(){const o=v=>document.body.classList.toggle('mnopen',v);const b=$('#mnb');if(!b)return;b.onclick=()=>o(true);$('#mnov').onclick=()=>o(false)}
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('mnopen')});
 addEventListener('hashchange',()=>document.body.classList.remove('mnopen'));
