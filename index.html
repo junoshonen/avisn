@@ -406,9 +406,9 @@ async function render(){
 
 // ---------- 왼쪽 메뉴 ----------
 const LINKS=[
- ['Daily Anatomy','https://junoshonen.github.io/Daily_anatomy_web/','icons/da.svg'],
+ ['Daily Anatomy','https://junoshonen.github.io/Daily_anatomy_web/','<circle cx="12" cy="4.5" r="2.2"/><path d="M8 8.5h8l-.9 6V21h-2v-6.3h-2.2V21h-2v-6.5z"/><path d="M8 8.5 5.5 14M16 8.5l2.5 5.5"/>'],
  ['PokeStudy','https://junoshonen.github.io/PokeStudy/','<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>'],
- ['족보타이머','https://junoshonen.github.io/Jokbo-timer/','icons/timer.png']];
+ ['족보타이머','https://junoshonen.github.io/Jokbo-timer/','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/>']];
 const menuHTML=()=>`<button class="mnb" id="mnb" aria-label="메뉴"><span></span></button><div class="mnov" id="mnov"></div><nav class="mnd" id="mnd"><h3>LINK</h3>${LINKS.map(([n,u,ic])=>`<a href="${u}" target="_blank" rel="noopener">${ic.endsWith('.svg')||ic.endsWith('.png')?`<img src="${ic}" alt="">`:`<i><svg viewBox="0 0 24 24">${ic}</svg></i>`}${n}</a>`).join('')}</nav>`;
 function bindMenu(){const o=v=>document.body.classList.toggle('mnopen',v);const b=$('#mnb');if(!b)return;b.onclick=()=>o(true);$('#mnov').onclick=()=>o(false)}
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('mnopen')});
