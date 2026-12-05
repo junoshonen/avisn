@@ -32,6 +32,20 @@ k{color:var(--kw);font-weight:600}
 .sel:after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:15px}
 .sb input{flex:1;border:0;outline:0;padding:0 18px;font:inherit;font-size:17px;min-width:0}
 .sb button{width:64px;border:0;background:var(--navy);display:grid;place-items:center;cursor:pointer}
+/* 왼쪽 메뉴 */
+.mnb{position:fixed;top:18px;left:18px;z-index:40;width:44px;height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.mnb:hover{background:rgba(0,32,91,.05)}
+.mnb span,.mnb span:before,.mnb span:after{display:block;width:22px;height:2px;border-radius:2px;background:#c3c9d4;position:relative}
+.mnb span:before,.mnb span:after{content:'';position:absolute;left:0}.mnb span:before{top:-7px}.mnb span:after{top:7px}
+.mnov{position:fixed;inset:0;z-index:50;background:rgba(0,20,60,.18);opacity:0;pointer-events:none;transition:opacity .3s}
+.mnd{position:fixed;top:0;left:0;bottom:0;z-index:51;width:280px;max-width:82vw;background:#fff;transform:translateX(-102%);transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s;padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;box-shadow:4px 0 24px rgba(0,32,91,.12)}
+.mnd h3{margin:4px 10px 10px;font:600 12px Inter,sans-serif;letter-spacing:.18em;color:#8a94a8}
+.mnd a{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;color:var(--navy);font-weight:500;font-size:15px;transition:background .15s}
+.mnd a:hover{background:#f2f5fb}
+.mnd a i{width:38px;height:38px;border-radius:10px;background:#eef2fb;display:grid;place-items:center;flex:none}
+.mnd a i svg{width:21px;height:21px;fill:none;stroke:var(--kw);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.mnb{top:10px;left:10px}}
 /* 메인 */
 .main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 20px}
 .logo{font-family:'Cinzel',serif;font-size:54px;font-weight:600;line-height:1;color:var(--navy);letter-spacing:.12em;text-align:center}
@@ -386,8 +400,18 @@ async function render(){
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
   if(p==='/d')return renderDisease(a);
-  app.innerHTML=`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>${searchBox()}</div>`;bindTop();$('#sq').focus();
+  app.innerHTML=menuHTML()+`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>${searchBox()}</div>`;bindTop();bindMenu();$('#sq').focus();
 }
+
+// ---------- 왼쪽 메뉴 ----------
+const LINKS=[
+ ['Daily Anatomy','https://junoshonen.github.io/Daily_anatomy_web/','<circle cx="12" cy="4.5" r="2.2"/><path d="M8 8.5h8l-1 6h-1.5L13 21h-2l-.5-6.5H9z"/><path d="M8 8.5 5.5 14M16 8.5l2.5 5.5"/>'],
+ ['PokeStudy','https://junoshonen.github.io/PokeStudy/','<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>'],
+ ['족보타이머','https://junoshonen.github.io/Jokbo-timer/','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/>']];
+const menuHTML=()=>`<button class="mnb" id="mnb" aria-label="메뉴"><span></span></button><div class="mnov" id="mnov"></div><nav class="mnd" id="mnd"><h3>LINK</h3>${LINKS.map(([n,u,ic])=>`<a href="${u}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24">${ic}</svg></i>${n}</a>`).join('')}</nav>`;
+function bindMenu(){const o=v=>document.body.classList.toggle('mnopen',v);const b=$('#mnb');if(!b)return;b.onclick=()=>o(true);$('#mnov').onclick=()=>o(false)}
+addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('mnopen')});
+addEventListener('hashchange',()=>document.body.classList.remove('mnopen'));
 
 // ---------- 결과 ----------
 const PER=20,TOP=5,FTOP=10;
