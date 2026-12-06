@@ -93,7 +93,8 @@ body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;
 .aic .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d6f0;background:#f4f7fd;color:#00205B;padding:4px 6px 4px 10px;font-size:13px}
 .aic .chip b{cursor:pointer;color:#8a96b0;font-weight:400;font-size:14px;line-height:1;padding:0 2px}.aic .chip b:hover{color:#00205B}
 .aic .raw{margin-left:auto;color:#2457C5;cursor:pointer;font-size:12.5px}.aic .raw:hover{text-decoration:underline}
-.sbw{display:flex;align-items:center;gap:12px;width:820px;max-width:100%}.sbw .sb{flex:1;width:auto;min-width:0}
+.sbw{display:flex;align-items:center;gap:12px;width:820px;max-width:100%}
+.sbw{position:relative}.aino{position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);background:#fff;color:#4f6bff;font-size:14px;font-weight:600;padding:8px 16px;border-radius:20px;box-shadow:0 4px 16px rgba(80,110,255,.25);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20}.aino.on{opacity:1;transform:translate(-50%,0)}.sbw .sb{flex:1;width:auto;min-width:0}
 .top .sbw{width:700px}
 .aib{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #ccd2dc;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:all .5s}
 .aib:hover{border-color:var(--navy)}.top .aib{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
@@ -374,7 +375,11 @@ let AIMODE=false;
 function setAI(v,anim){AIMODE=v;document.body.classList.toggle('aimode',v);const m=document.querySelector('.sbw .sb');if(anim&&m){m.classList.remove('wob');void m.offsetWidth;m.classList.add('wob')}const sq=$('#sq');if(sq)sq.placeholder=v?'문장으로 물어보세요':'검색어를 입력하세요'}
 function searchBox(q='',t='all'){t=normT(t);return `<div class="sbw"><form class="sb" id="sf"><div class="sel"><select id="st">${TYPES.map(([v,n])=>`<option value="${v}"${t===v?' selected':''}>${n}</option>`).join('')}</select></div><input id="sq" value="${esc(q)}" placeholder="${AIMODE?'문장으로 물어보세요':'검색어를 입력하세요'}" autocomplete="off"><button aria-label="검색">${SEARCH_SVG}</button></form>${AIBTN}</div>`}
 function bindSearch(){const f=$('#sf');if(!f)return;document.body.classList.toggle('aimode',AIMODE);const ab=$('#aib');if(ab)ab.onclick=()=>setAI(!AIMODE,true);
-  f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;const t=$('#st').value;go('/s',AIMODE?{q,t,tab:t,ai:'?'}:{q,t,tab:t})}}
+  f.onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;const t=$('#st').value;if(AIMODE&&!AI_READY)return aiSoon(f);go('/s',AIMODE?{q,t,tab:t,ai:'?'}:{q,t,tab:t})}}
+// AI 검색 잠시 막아둠 — 다시 켜려면 AI_READY=true
+const AI_READY=false;
+function aiSoon(f){const w=f.closest('.sbw');if(!w)return;let n=w.querySelector('.aino');if(!n){n=document.createElement('div');n.className='aino';n.textContent='서비스를 준비 중이에요';w.append(n)}
+  n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),2400)}
 const topBar=(q,t)=>`<div class="top"><a class="l" href="#/"><span class="lt">${TITLE}</span><small>${SUBT}</small></a>${searchBox(q,t)}</div>`;
 function bindTop(){bindSearch();const lo=$('#lo');if(lo)lo.onclick=()=>signOut(auth)}
 
