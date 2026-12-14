@@ -278,7 +278,7 @@ body.aimode .top .aib{box-shadow:0 0 12px rgba(120,120,255,.5)}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getStorage,ref,getBytes,getBlob} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+import {getStorage,ref,getBytes,getBlob,uploadBytes,deleteObject} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 import {firebaseConfig,DOMAIN} from './config.js';
 
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),st=getStorage(fb);
@@ -604,28 +604,53 @@ function junkHelp(){const o=document.createElement('div');o.className='mo';
   <p>메일을 찾으면 <b>정크 메일 아님</b>을 눌러 주세요.<br>다음부터는 받은 편지함으로 와요.</p></div></div>
   <div class="mbw"><button class="mb" id="mx">확인</button></div></div>`;
   document.body.append(o);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};$('#mx').onclick=close;document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
-function gate(msg='',sent=''){
+let pollId=0;
+async function confirmLogin(bt){const sid=localStorage.getItem('edith_sid'),em=localStorage.getItem('edith_mail'),my=++pollId;
+  if(!sid||!em)return gate('로그인 링크를 다시 받아 주세요');
+  const msg=$('#cm');bt.disabled=true;bt.style.minWidth=bt.offsetWidth+'px';const lab=bt.innerHTML;bt.innerHTML='<span class="spin"></span>';
+  const r=ref(st,'login/'+sid);let link='';
+  try{link=new TextDecoder().decode(await getBytes(r))}
+  catch(e){if(my!==pollId)return;msg.textContent=e.code==='storage/object-not-found'?'아직 승인되지 않았어요. 폰에서 메일 링크를 누른 뒤 다시 눌러 주세요.':'연결하지 못했어요. 다시 눌러 주세요.';bt.disabled=false;bt.innerHTML=lab;return}
+  deleteObject(r).catch(()=>{});
+  try{await signInWithEmailLink(auth,em,link);localStorage.removeItem('edith_mail')}
+  catch(e){gate('로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요 ('+esc(e.code)+')')}}
+function gate(msg='',sent=''){pollId++;
   app.innerHTML=`<div class="main gate"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>`+(sent?
-   `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>메일함에서 링크를 누르면 바로 들어가져요.</p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
+   `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>폰에서 메일 링크를 누른 뒤, 아래 <b>인증 완료</b>를 눌러 주세요.</p><button class="gbtn" id="cf" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 26px;height:48px;font-size:16px;cursor:pointer">인증 완료</button><p class="err" id="cm" style="min-height:1.4em"></p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
    `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form>`)+
    (msg?`<p class="err">${msg}</p>`:'')+'<a class="help" id="hp">메일이 오지 않나요?</a></div>';
   $('#hp').onclick=junkHelp;
   const re=$('#re');if(re)re.onclick=()=>gate();
+  const cf=$('#cf');if(cf)cf.onclick=()=>confirmLogin(cf);
   const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();let em=$('#em').value.trim().replace(/@.*$/,'');em=em&&em+'@'+DOMAIN;
     if(!okMail(em))return gate('아이디를 입력해 주세요');
     const bt=lf.querySelector('button');bt.disabled=true;bt.style.minWidth=bt.offsetWidth+'px';bt.innerHTML='<span class="spin"></span>';
-    try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('edith_mail',em);gate('',em)}
+    const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname+'?s='+sid+'&e='+encodeURIComponent(em),handleCodeInApp:true});
+      localStorage.setItem('edith_mail',em);localStorage.setItem('edith_sid',sid);gate('',em)}
     catch(err){gate('메일을 보내지 못했어요 ('+esc(err.code)+')')}}}
+function approved(ok){app.innerHTML=`<div class="main gate"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>`+(ok?
+  '<p style="font-size:17px;color:#1a1a1a"><b>컴퓨터 로그인을 승인했어요.</b></p><p>이제 컴퓨터에서 <b>인증 완료</b>를 눌러 주세요. 이 창은 닫아도 돼요.</p>':
+  '<p class="err">다른 기기 로그인을 승인하지 못했어요. 컴퓨터에서 다시 링크를 받아 주세요.</p>')+
+  '</div>'}
 let finishing=false;
 if(isSignInWithEmailLink(auth,location.href)){finishing=true;
-  (async()=>{let em=localStorage.getItem('edith_mail');
+  (async()=>{const qs=new URLSearchParams(location.search),sid=qs.get('s');
+    if(sid&&/^[a-f0-9]{32}$/.test(sid)&&sid!==localStorage.getItem('edith_sid')){ // 다른 기기에서 연 링크: 로그인하지 않고 요청한 기기에 넘김
+      const link=location.href;history.replaceState(null,'',location.pathname);let ok=false;
+      try{await uploadBytes(ref(st,'login/'+sid),new Blob([link],{type:'text/plain'}));ok=true}catch(e){}
+      return approved(ok)} // finishing은 그대로 둬서 이 화면이 덮이지 않게
+    let em=localStorage.getItem('edith_mail')||qs.get('e');
     if(!em)em=prompt('확인을 위해 로그인 링크를 받은 메일 주소를 입력해 주세요');
-    try{await signInWithEmailLink(auth,em||'',location.href);localStorage.removeItem('edith_mail')}
-    catch(e){gate('로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요 ('+esc(e.code)+')')}
-    history.replaceState(null,'',location.pathname);finishing=false;if(user)render()})()}
+    let done=false;
+    try{await signInWithEmailLink(auth,em||'',location.href);localStorage.removeItem('edith_mail');done=true;
+      history.replaceState(null,'',location.pathname);
+      localStorage.removeItem('edith_sid')}
+    catch(e){history.replaceState(null,'',location.pathname);finishing=false;return gate('로그인 링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요 ('+esc(e.code)+')')}
+    finishing=false;if(user)render()})()}
 onAuthStateChanged(auth,async u=>{
   if(u&&!okMail(u.email||'')){await signOut(auth);return gate(`${esc(u.email)} 은(는) 이용할 수 없는 메일이에요`)}
-  user=u;if(!u){if(!finishing)gate();return}if(!finishing)render()});
+  user=u;if(!u){if(!finishing)gate();return}pollId++;localStorage.removeItem('edith_sid');if(!finishing)render()});
 </script>
 </body>
 </html>
