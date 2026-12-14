@@ -232,6 +232,8 @@ body.aimode .top .aib{box-shadow:0 0 12px rgba(120,120,255,.5)}
  .vbar .pn input{width:40px;margin:0 4px}
  .vw.so .pages{margin-left:0}.side{width:150px;box-shadow:2px 0 10px rgba(0,0,0,.12)}.th{width:96px}
 }
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
 .help{font-size:14px;color:#666;cursor:pointer;text-underline-offset:3px}
 .help:hover{text-decoration:underline;color:var(--navy)}
 .mo{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.35);display:grid;place-items:center;padding:20px;overflow:auto}
@@ -611,6 +613,7 @@ function gate(msg='',sent=''){
   const re=$('#re');if(re)re.onclick=()=>gate();
   const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();let em=$('#em').value.trim().replace(/@.*$/,'');em=em&&em+'@'+DOMAIN;
     if(!okMail(em))return gate('아이디를 입력해 주세요');
+    const bt=lf.querySelector('button');bt.disabled=true;bt.style.minWidth=bt.offsetWidth+'px';bt.innerHTML='<span class="spin"></span>';
     try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('edith_mail',em);gate('',em)}
     catch(err){gate('메일을 보내지 못했어요 ('+esc(err.code)+')')}}}
 let finishing=false;
