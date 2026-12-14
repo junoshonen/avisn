@@ -320,7 +320,7 @@ function loadAll(){return loading??=(async()=>{
     if(fz)FIGS=fz.figs.filter(f=>f[7]&&!/^(족짤|글 상자|QR)/.test(f[7])&&LEC.has(f[1])).map(f=>{const kw=(f[7].match(/#\S+/g)||[]).map(x=>x.slice(1).replace(/_/g,' ')),m=f[7].replace(/\s*#\S+/g,'').trim(),i=m.indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:m,kw,dl:((i<0?m:m.slice(0,i))+' '+kw.join(' ')).toLowerCase(),g:f[9]}})}
   SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
 })()}
-function showLoad(a,b){const el=$('#ld');if(el)el.textContent=`자료 불러오는 중… ${a}/${b}`}
+function showLoad(a,b){const el=$('#ld');if(el)el.innerHTML=`자료 불러오는 중… ${a}/${b}<br>최초 1회만 불러옵니다.`}
 
 // ---------- 검색 ----------
 // 같은뜻 묶어찾기: SYN = {"siadh":["항이뇨호르몬 부적절 분비","syndrome of inappropriate antidiuretic"]} 형태의 묶음
@@ -401,7 +401,7 @@ function shelf(cv){if(!cv)return;const r=devicePixelRatio||1,x=cv.getContext('2d
 async function render(){
   if(!user)return;
   const {p,a}=parse();
-  if(!PAGES.length){app.innerHTML=`<canvas id="shelf" class="shelf"></canvas><div class="main ldm"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…</p></div>`;shelf($('#shelf'));
+  if(!PAGES.length){app.innerHTML=`<canvas id="shelf" class="shelf"></canvas><div class="main ldm"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div><p class="none" id="ld">자료 불러오는 중…<br>최초 1회만 불러옵니다.</p></div>`;shelf($('#shelf'));
     try{await loadAll()}catch(e){app.innerHTML=`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div><p class="err">자료를 불러오지 못했어요 (${esc(e.code||e.message)})</p></div>`;return}}
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
