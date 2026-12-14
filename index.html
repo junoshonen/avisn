@@ -53,10 +53,12 @@ body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;
 .logo small{display:block;font-family:Inter,sans-serif;font-size:14px;font-weight:500;letter-spacing:.04em;color:#6b7a99;margin-top:6px}
 .top .l{font-family:'Cinzel',serif;font-weight:600;font-size:21px;letter-spacing:.12em}
 .gate p{color:#666;font-size:15px;margin:0}
+@media(max-width:600px){.gate p:not(.err){white-space:nowrap;max-width:none}}
 .gbtn{border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-size:17px;font-weight:600;padding:14px 28px;cursor:pointer}
 .gbtn:hover{background:var(--navy);color:#fff}
 .err{color:#c8102e;font-size:14.5px}
 .suf{display:flex;align-items:center;padding:0 16px 0 4px;font-size:17px;color:#555;white-space:nowrap}
+@media(max-width:600px){.main #lf.sb{flex-wrap:wrap;height:auto}#lf input{height:50px;flex:1 1 0;font-size:16px;padding:0 12px}#lf .suf{height:50px;font-size:16px;padding:0 12px 0 2px}#lf button{flex:0 0 100%;height:48px;padding:0!important}}
 .out{position:fixed;right:22px;top:16px;font-size:13.5px;color:#888}
 /* 상단 바 */
 .top{background:var(--navy);padding:14px 40px;display:flex;align-items:center;gap:28px}
@@ -605,6 +607,9 @@ function junkHelp(){const o=document.createElement('div');o.className='mo';
   <div class="mbw"><button class="mb" id="mx">확인</button></div></div>`;
   document.body.append(o);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};$('#mx').onclick=close;document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}})}
 let pollId=0;
+function fitGate(){if(innerWidth>600)return;const g=$('.gate');if(!g)return;const cs=getComputedStyle(g);
+  const W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  g.querySelectorAll('p:not(.err)').forEach(p=>{let fs=parseFloat(getComputedStyle(p).fontSize);while(p.scrollWidth>W&&fs>9){fs-=.5;p.style.fontSize=fs+'px'}})}
 async function confirmLogin(bt){const sid=localStorage.getItem('edith_sid'),em=localStorage.getItem('edith_mail'),my=++pollId;
   if(!sid||!em)return gate('로그인 링크를 다시 받아 주세요');
   const msg=$('#cm');bt.disabled=true;bt.style.minWidth=bt.offsetWidth+'px';const lab=bt.innerHTML;bt.innerHTML='<span class="spin"></span>';
@@ -619,7 +624,7 @@ function gate(msg='',sent=''){pollId++;
    `<p style="font-size:16px;color:#1a1a1a"><b>${esc(sent)}</b> 로 로그인 링크를 보냈어요.</p><p>폰에서 메일 링크를 누른 뒤, 아래 <b>인증 완료</b>를 눌러 주세요.</p><button class="gbtn" id="cf" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 26px;height:48px;font-size:16px;cursor:pointer">인증 완료</button><p class="err" id="cm" style="min-height:1.4em"></p><a class="out" style="position:static" id="re">다른 메일로 다시 보내기</a>`:
    `<form class="sb" id="lf" style="width:560px"><input id="em" placeholder="아이디" autocomplete="username" required autocapitalize="off" spellcheck="false"><span class="suf">@${DOMAIN}</span><button class="gbtn" style="width:auto;border:0;color:#fff;background:var(--navy);padding:0 22px;font-size:16px">로그인 링크 받기</button></form>`)+
    (msg?`<p class="err">${msg}</p>`:'')+'<a class="help" id="hp">메일이 오지 않나요?</a></div>';
-  $('#hp').onclick=junkHelp;
+  $('#hp').onclick=junkHelp;fitGate();
   const re=$('#re');if(re)re.onclick=()=>gate();
   const cf=$('#cf');if(cf)cf.onclick=()=>confirmLogin(cf);
   const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();let em=$('#em').value.trim().replace(/@.*$/,'');em=em&&em+'@'+DOMAIN;
@@ -632,7 +637,7 @@ function gate(msg='',sent=''){pollId++;
 function approved(ok){app.innerHTML=`<div class="main gate"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>`+(ok?
   '<p style="font-size:17px;color:#1a1a1a"><b>컴퓨터 로그인을 승인했어요.</b></p><p>이제 컴퓨터에서 <b>인증 완료</b>를 눌러 주세요. 이 창은 닫아도 돼요.</p>':
   '<p class="err">다른 기기 로그인을 승인하지 못했어요. 컴퓨터에서 다시 링크를 받아 주세요.</p>')+
-  '</div>'}
+  '</div>';fitGate()}
 let finishing=false;
 if(isSignInWithEmailLink(auth,location.href)){finishing=true;
   (async()=>{const qs=new URLSearchParams(location.search),sid=qs.get('s');
