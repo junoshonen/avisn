@@ -337,7 +337,7 @@ const CIRC='①②③④⑤⑥⑦⑧⑨⑩';
 async function loadQZ(){try{const r=await fetch('q/jokbo.json?v='+Date.now());if(!r.ok)return;
   QZ=(await r.json()).map(x=>{let e=null;try{e=x.ex&&x.ex[0]?JSON.parse(x.ex[0].v):null}catch{}
     const title=`${x.lecture} ${x.num}번`,exT=e?e.t.map(l=>l[0]).join(' '):'',kw=e?.kw||[];
-    return {id:x.id,title,sub:x.subject,stem:x.stem,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
+    return {id:x.id,title,sub:x.subject,stem:x.stem,exT,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
       t:x.stem,lo:[title,x.stem,...(x.choices||[]),exT,...kw].join(' ').toLowerCase()}})}catch(e){}}
 let qcache={q:null,res:null};
 function qzSearch(q){if(qcache.q===q)return qcache.res;const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
@@ -345,7 +345,7 @@ function qzSearch(q){if(qcache.q===q)return qcache.res;const terms=q.trim().spli
   res.sort((a,b)=>b.sc-a.sc);qcache={q,res,terms};return res}
 function qzAny(list){const need=list.length>=3?2:1,res=[];for(const x of QZ){let h=0,sc=0;for(const w of list){const c=cnt(x.lo,w.toLowerCase());if(c){h++;sc+=Math.min(c,5)}}if(h>=need)res.push({...x,sc:h*20+sc})}
   return res.sort((a,b)=>b.sc-a.sc)}
-function qzRow(x,terms,q){return `<a class="r" href="#/q?${new URLSearchParams({id:x.id,q})}"><div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><div class="s">${terms.length?snippet({t:x.stem,lo:x.stem.toLowerCase()},terms,70):esc(x.stem.slice(0,140))}</div></a>`}
+function qzRow(x,terms,q){return `<a class="r" href="#/q?${new URLSearchParams({id:x.id,q})}"><div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><div class="s">${(()=>{if(!terms.length)return esc(x.stem.slice(0,140));const s=x.stem.toLowerCase(),inS=terms.flat().some(y=>s.includes(y)),b=inS||!x.exT?x.stem:x.exT;return snippet({t:b,lo:b.toLowerCase()},terms,70)})()}</div></a>`}
 function showLoad(a,b){const el=$('#ld');if(el)el.innerHTML=`자료 불러오는 중… ${a}/${b}<br>최초 1회만 불러옵니다.`}
 
 // ---------- 검색 ----------
