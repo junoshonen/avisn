@@ -90,6 +90,11 @@ body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;
 .cpop .x{position:absolute;top:6px;right:9px;font-size:17px;color:#888;cursor:pointer;line-height:1}.cpop .x:hover{color:var(--navy)}
 .cpop a{display:block;font-size:14px;font-weight:600;color:var(--navy);padding-right:20px;line-height:1.4}.cpop a:hover{text-decoration:underline}
 .cpop .m{font-size:12px;color:#888;margin:3px 0 9px}.cpop .pv{font-size:13px;line-height:1.65;color:#444;border-left:2px solid #ccd2dc;padding:2px 0 2px 10px}
+/* 기출문제 */
+.qs{font-size:15px;line-height:1.85;margin:12px 0}.qim{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.qim img{max-width:min(100%,520px);max-height:360px;border:1px solid #eceef2}
+.qc{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eceef2;font-size:15px;color:#1a1a1a}.qc span{flex:1}.qc img{max-width:220px;max-height:180px;border:1px solid #eceef2;display:block}
+.drow b .ai{font-style:normal;font-size:10px;font-weight:700;border:1px solid var(--navy);border-radius:10px;padding:0 5px;margin-left:3px;vertical-align:2px}
+.qkw{display:flex;flex-wrap:wrap;gap:6px}.qkw a{font-size:13px;border:1px solid #ccd2dc;padding:2px 9px;color:#444}.qkw a:hover{border-color:var(--navy);color:var(--navy)}
 @media(max-width:600px){.dt{font-size:22px}.drow{grid-template-columns:52px 1fr;font-size:14px}.dl{flex-direction:column;gap:2px;font-size:14px}}
 .aiw{margin-top:22px;color:#2457C5;font-size:15px}
 .aic{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13px}
@@ -300,7 +305,7 @@ const SEARCH_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 const TITLE='AVISN',SUBT='Archive & Visual Index of Study Notes';
 
 // ---------- 데이터 ----------
-let SUBS=[],LEC=new Map(),PAGES=[],DZ=[],SYN={},FIGS=[];
+let SUBS=[],LEC=new Map(),PAGES=[],DZ=[],SYN={},FIGS=[],QZ=[];
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('edith',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function cacheGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch{return null}}
 async function cachePut(k,v){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(v,k)}catch{}}
@@ -325,7 +330,22 @@ function loadAll(){return loading??=(async()=>{
   if(idx.figs){const fz=await fetchJSON('data/'+idx.figs,{gz:true,optional:true,ver});
     if(fz)FIGS=fz.figs.filter(f=>f[7]&&!/^(족짤|글 상자|QR)/.test(f[7])&&LEC.has(f[1])).map(f=>{const kw=(f[7].match(/#\S+/g)||[]).map(x=>x.slice(1).replace(/_/g,' ')),m=f[7].replace(/\s*#\S+/g,'').trim(),i=m.indexOf(' — ');return {id:f[0],lid:f[1],p:f[2],pos:[f[3],f[4],f[5],f[6]],d:m,kw,dl:((i<0?m:m.slice(0,i))+' '+kw.join(' ')).toLowerCase(),g:f[9]}})}
   SYN=(await fetchJSON('data/synonyms.json',{optional:true,ver}))||{};
+  await loadQZ();
 })()}
+// ---------- 기출문제 (q/jokbo.json: 원본은 avisn-data/q, Daily Anatomy도 같은 파일을 받아 감) ----------
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩';
+async function loadQZ(){try{const r=await fetch('q/jokbo.json?v='+Date.now());if(!r.ok)return;
+  QZ=(await r.json()).map(x=>{let e=null;try{e=x.ex&&x.ex[0]?JSON.parse(x.ex[0].v):null}catch{}
+    const title=`${x.lecture} ${x.num}번`,exT=e?e.t.map(l=>l[0]).join(' '):'',kw=e?.kw||[];
+    return {id:x.id,title,sub:x.subject,stem:x.stem,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
+      t:x.stem,lo:[title,x.stem,...(x.choices||[]),exT,...kw].join(' ').toLowerCase()}})}catch(e){}}
+let qcache={q:null,res:null};
+function qzSearch(q){if(qcache.q===q)return qcache.res;const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
+  if(terms.length)for(const x of QZ){let sc=0,ok=true;for(const g of terms){let c=0;for(const y of g)c+=count(x.lo,y);if(!c){ok=false;break}sc+=c}if(ok)res.push({...x,sc})}
+  res.sort((a,b)=>b.sc-a.sc);qcache={q,res,terms};return res}
+function qzAny(list){const need=list.length>=3?2:1,res=[];for(const x of QZ){let h=0,sc=0;for(const w of list){const c=cnt(x.lo,w.toLowerCase());if(c){h++;sc+=Math.min(c,5)}}if(h>=need)res.push({...x,sc:h*20+sc})}
+  return res.sort((a,b)=>b.sc-a.sc)}
+function qzRow(x,terms,q){return `<a class="r" href="#/q?${new URLSearchParams({id:x.id,q})}"><div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><div class="s">${terms.length?snippet({t:x.stem,lo:x.stem.toLowerCase()},terms,70):esc(x.stem.slice(0,140))}</div></a>`}
 function showLoad(a,b){const el=$('#ld');if(el)el.innerHTML=`자료 불러오는 중… ${a}/${b}<br>최초 1회만 불러옵니다.`}
 
 // ---------- 검색 ----------
@@ -374,7 +394,7 @@ function parse(){const h=location.hash.slice(1)||'/';const [p,qs]=h.split('?');r
 function go(p,a,rep){const h='#'+p+'?'+new URLSearchParams(a);if(rep){history.replaceState(null,'',h);render()}else location.hash=h}
 window.addEventListener('hashchange',render);
 
-const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이미지'],['dz','질환']];
+const TYPES=[['all','통합검색'],['basic','기본의학과정'],['img','이미지'],['dz','질환'],['qz','기출문제']];
 const normT=t=>t==='kw'||!t?'all':t;
 const AIBTN='<button type="button" class="aib" id="aib" aria-label="AI 검색" title="AI 검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></button>';
 let AIMODE=false;
@@ -413,6 +433,7 @@ async function render(){
   if(p==='/s')return renderResults(a);
   if(p==='/v')return renderViewer(a);
   if(p==='/d')return renderDisease(a);
+  if(p==='/q')return renderQuestion(a);
   app.innerHTML=menuHTML()+`<div class="main"><div class="logo"><span class="lt">${TITLE}</span><small>${SUBT}</small></div>${searchBox()}</div><div class="trb"><a href="#/learn">학습</a><a id="lo">로그아웃</a></div>`;bindTop();bindMenu();$('#sq').focus();
 }
 // ---------- 학습 (Daily Anatomy를 그대로 띄움) ----------
@@ -483,14 +504,17 @@ function renderResults(a){
   if(subs.size)fg=fg.filter(f=>subs.has(String(f.L.si)));
   if(fu1){const seen=new Set();fg=fg.filter(f=>{const k=f.g||f.id;return !seen.has(k)&&seen.add(k)})}
   let dz=AI?dzAny(AI):dzSearch(q);if(a.g)dz=DZ.filter(d=>initial(d.ko)===a.g).sort((x,y)=>x.ko.localeCompare(y.ko,'ko'));
-  const tot=res.length+fg.length+dz.length,base={q,t};
-  const tabs=`<div class="tabs">${[['all','통합검색',''],['basic','기본의학과정',res.length],['img','이미지',fg.length],['dz','질환',dz.length]].map(([k,n,c])=>`<a class="${tab===k?'on':''}" href="#/s?${new URLSearchParams({...a,tab:k,pg:1})}">${n}${c===''?'':` <b>${c}</b>`}</a>`).join('')}</div>`;
+  const qz=AI?qzAny(AI):qzSearch(q),qterms=AI?AI.map(x=>expand(x.toLowerCase())):(qcache.terms||[]);
+  const tot=res.length+fg.length+dz.length+qz.length,base={q,t};
+  const tabs=`<div class="tabs">${[['all','통합검색',''],['basic','기본의학과정',res.length],['img','이미지',fg.length],['dz','질환',dz.length],['qz','기출문제',qz.length]].map(([k,n,c])=>`<a class="${tab===k?'on':''}" href="#/s?${new URLSearchParams({...a,tab:k,pg:1})}">${n}${c===''?'':` <b>${c}</b>`}</a>`).join('')}</div>`;
   const bar=`<div class="bar">과목 ${subPick(subs)}<label><input type="checkbox" id="fu"${uniq?' checked':''}> 같은 강의 한 번만 보기</label></div>`;
   let body='';
   if(tab==='all'){
     body=bar+`<div class="box"><div class="bh">기본의학과정 <i>${res.length}</i>${res.length>TOP?`<em data-tab="basic">더보기 +</em>`:''}</div>${res.slice(0,TOP).map(r=>lecRow(r,terms,q)).join('')||'<div class="none">검색 결과가 없어요</div>'}</div>`+
       `<div class="box"><div class="bh">이미지 <i>${fg.length}</i>${fg.length>FTOP?`<em data-tab="img">더보기 +</em>`:''}</div>${fg.length?`<div class="grid">${fg.slice(0,FTOP).map(f=>figCard(f,fterms,q)).join('')}</div>`:`<div class="none">${FIGS.length?'검색 결과가 없어요':'이미지는 준비 중이에요'}</div>`}</div>`+
-      `<div class="box"><div class="bh">질환 <i>${dz.length}</i>${dz.length>TOP?`<em data-tab="dz">더보기 +</em>`:''}</div>${dz.slice(0,TOP).map(d=>dzRow(d,q)).join('')||`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`}</div>`}
+      `<div class="box"><div class="bh">질환 <i>${dz.length}</i>${dz.length>TOP?`<em data-tab="dz">더보기 +</em>`:''}</div>${dz.slice(0,TOP).map(d=>dzRow(d,q)).join('')||`<div class="none">${DZ.length?'검색 결과가 없어요':'질환 페이지는 준비 중이에요'}</div>`}</div>`+
+      `<div class="box"><div class="bh">기출문제 <i>${qz.length}</i>${qz.length>TOP?`<em data-tab="qz">더보기 +</em>`:''}</div>${qz.slice(0,TOP).map(x=>qzRow(x,qterms,q)).join('')||'<div class="none">검색 결과가 없어요</div>'}</div>`}
+  else if(tab==='qz'){body=qz.slice((pgN-1)*PER,pgN*PER).map(x=>qzRow(x,qterms,q)).join('')+(qz.length?'':'<div class="none">검색 결과가 없어요</div>')+pager(pgN,qz.length,a)}
   else if(tab==='basic'){body=bar+res.slice((pgN-1)*PER,pgN*PER).map(r=>lecRow(r,terms,q)).join('')+(res.length?'':'<div class="none">검색 결과가 없어요</div>')+pager(pgN,res.length,a)}
   else if(tab==='img'){body=`<div class="bar">과목 ${subPick(subs)}<label><input type="checkbox" id="ff"${fu1?' checked':''}> 같은 이미지 한 번만 보기</label></div>`+
     (fg.length?`<div class="grid big">${fg.slice((pgN-1)*PER,pgN*PER).map(f=>figCard(f,fterms,q)).join('')}</div>`:'<div class="none">검색 결과가 없어요</div>')+pager(pgN,fg.length,a)}
@@ -519,6 +543,7 @@ function renderDisease(a){const d=DZ.find(x=>String(x.id)===String(a.id));
    ${rows?`<div class="dsec"><div class="dsh">요약</div>${rows}</div>`:''}
    ${figs.length?`<div class="dsec"><div class="dsh">관련 이미지${figs.length>FT&&!showAllF?`<em data-k="fa">더보기 +</em>`:''}</div><div class="grid">${(showAllF?figs:figs.slice(0,FT)).map(f=>figCard(f,[[d.ko.toLowerCase()]],q0)).join('')}</div></div>`:''}
    <div class="dsec"><div class="dsh">관련 강의${refs.length>RT&&!showAllR?`<em data-k="ra">더보기 +</em>`:''}</div>${(showAllR?refs:refs.slice(0,RT)).join('')||'<div class="none">없음</div>'}</div>
+   ${(()=>{const qs=QZ.filter(x=>(x.e?.dz||[]).some(z=>String(z[0])===String(d.id)));return qs.length?`<div class="dsec"><div class="dsh">관련 기출</div>${qs.map(x=>`<a class="dl" href="#/q?${new URLSearchParams({id:x.id})}"><div>${esc(x.title)}</div><span>${esc(x.sub)}</span></a>`).join('')}</div>`:''})()}
    <div class="cpop" id="cpop" hidden><span class="x" id="cpx" aria-label="닫기">×</span><a id="cpt"></a><div class="m" id="cpm"></div><div class="pv" id="cpv"></div></div></div>`;
   bindTop();thumbs(app);
   document.querySelectorAll('.dsh em').forEach(e=>e.onclick=()=>go('/d',{...a,[e.dataset.k]:'1'}));
@@ -529,6 +554,28 @@ function renderDisease(a){const d=DZ.find(x=>String(x.id)===String(a.id));
     pop.hidden=false;const r=c.getBoundingClientRect(),R0=wr.getBoundingClientRect();let l=r.left-R0.left-20;l=Math.max(0,Math.min(l,R0.width-pop.offsetWidth));pop.style.left=l+'px';pop.style.top=(r.bottom-R0.top+6)+'px'});
   $('#cpx').onclick=()=>pop.hidden=true;
   window.scrollTo(0,0)}
+
+// ---------- 기출문제 한 문제 (질환 페이지와 같은 모양) ----------
+function renderQuestion(a){const x=QZ.find(y=>y.id===a.id);
+  if(!x){app.innerHTML=topBar(a.q||'','all')+'<div class="wrap"><div class="none">문제를 찾을 수 없어요</div></div>';return bindTop()}
+  const e=x.e||{t:[],src:[],kw:[],dz:[]},src=e.src||[],img=n=>`q/img/${encodeURIComponent(n)}`;
+  const chs=x.ch.map((c,i)=>`<div class="qc">${CIRC[i]||i+1}<span>${x.chimg?`<img src="${img(x.chimg[i])}" alt="">`:esc(c)}</span></div>`).join('');
+  const ans=x.ans.map(n=>`${CIRC[n-1]} ${x.chimg?'':esc(x.ch[n-1]||'')}`).join('<br>');
+  const ex=(e.t||[]).map(([s,c])=>esc(s)+(c||[]).filter(n=>src[n-1]).map(n=>`<span class="ct" data-n="${n}">${n}</span>`).join('')).join('<br>');
+  const lecs=[...new Map(src.map(s=>[s[0]+'/'+s[1],s])).values()].map(([lid,p])=>{const L=LEC.get(lid);return L?`<a class="dl" href="#/v?${new URLSearchParams({l:lid,p})}"><div>${esc(L.title)} · p.${p}</div><span>${esc(L.prof)} | ${esc(L.sub)}</span></a>`:''}).filter(Boolean);
+  app.innerHTML=topBar(a.q||'','all')+`<div class="wrap dpg qpg"><h1 class="dt">${esc(x.title)}</h1><div class="den">${esc(x.sub)}</div>
+   <div class="dsec"><div class="dsh">문제</div><div class="qs">${esc(x.stem)}</div>${x.imgs.length?`<div class="qim">${x.imgs.map(n=>`<img src="${img(n)}" alt="">`).join('')}</div>`:''}<div class="qcs">${chs}</div></div>
+   <div class="dsec"><div class="dsh">정답 · 해설</div><div class="drow"><b>정답</b><div>${ans}</div></div>
+    ${ex?`<div class="drow"><b>해설 <i class="ai">AI</i></b><div>${ex}</div></div>`:''}
+    ${e.kw?.length?`<div class="drow"><b>키워드</b><div class="qkw">${e.kw.map(k=>`<a href="#/s?${new URLSearchParams({q:k,t:'all',tab:'all'})}">${esc(k)}</a>`).join('')}</div></div>`:''}</div>
+   ${e.dz?.length?`<div class="dsec"><div class="dsh">관련 질환</div>${e.dz.map(([id,ko,en])=>`<a class="dl" href="#/d?id=${encodeURIComponent(id)}"><div>${esc(ko)}${en?' · '+esc(en):''}</div><span></span></a>`).join('')}</div>`:''}
+   ${lecs.length?`<div class="dsec"><div class="dsh">관련 강의</div>${lecs.join('')}</div>`:''}
+   <div class="cpop" id="cpop" hidden><span class="x" id="cpx" aria-label="닫기">×</span><a id="cpt"></a><div class="m" id="cpm"></div><div class="pv" id="cpv"></div></div></div>`;
+  bindTop();const pop=$('#cpop'),wr=app.querySelector('.dpg');
+  document.querySelectorAll('.ct').forEach(c=>c.onclick=ev=>{ev.stopPropagation();const s=src[+c.dataset.n-1],L=LEC.get(s[0]);
+    const ta=$('#cpt');ta.textContent=L?L.title:s[2];ta.href='#/v?'+new URLSearchParams({l:s[0],p:s[1]});$('#cpm').textContent=`p.${s[1]} · ${L?L.prof:s[3]} | ${L?L.sub:s[4]}`;$('#cpv').textContent='…'+String(s[5]||'').replace(/王/g,'')+'…';
+    pop.hidden=false;const r=c.getBoundingClientRect(),R0=wr.getBoundingClientRect();let l=r.left-R0.left-20;l=Math.max(0,Math.min(l,R0.width-pop.offsetWidth));pop.style.left=l+'px';pop.style.top=(r.bottom-R0.top+6)+'px'});
+  $('#cpx').onclick=()=>pop.hidden=true;window.scrollTo(0,0)}
 
 // ---------- 뷰어 ----------
 const imgCache=new Map();
