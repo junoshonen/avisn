@@ -91,7 +91,7 @@ body.mnopen .mnov{opacity:1;pointer-events:auto}body.mnopen .mnd{transform:none;
 .cpop a{display:block;font-size:14px;font-weight:600;color:var(--navy);padding-right:20px;line-height:1.4}.cpop a:hover{text-decoration:underline}
 .cpop .m{font-size:12px;color:#888;margin:3px 0 9px}.cpop .pv{font-size:13px;line-height:1.65;color:#444;border-left:2px solid #ccd2dc;padding:2px 0 2px 10px}
 /* 기출문제 */
-.qs{font-size:15px;line-height:1.85;margin:12px 0}.qim{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.qim img{max-width:min(100%,520px);max-height:360px;border:1px solid #eceef2}
+.qs{font-size:15px;line-height:1.85;margin:12px 0}.qvid{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.qvid a{border:1px solid #00205B;color:#00205B;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}.qvid a:hover{background:#00205B;color:#fff}.qim{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.qim img{max-width:min(100%,520px);max-height:360px;border:1px solid #eceef2}
 .qc{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eceef2;font-size:15px;color:#1a1a1a}.qc span{flex:1}.qc img{max-width:220px;max-height:180px;border:1px solid #eceef2;display:block}
 .drow b .ai{font-style:normal;font-size:10px;font-weight:700;border:1px solid var(--navy);border-radius:10px;padding:0 5px;margin-left:3px;vertical-align:2px}
 .qkw{display:flex;flex-wrap:wrap;gap:6px}.qkw a{font-size:13px;border:1px solid #ccd2dc;padding:2px 9px;color:#444}.qkw a:hover{border-color:var(--navy);color:var(--navy)}
@@ -337,7 +337,7 @@ const CIRC='①②③④⑤⑥⑦⑧⑨⑩';
 async function loadQZ(){try{const r=await fetch('q/jokbo.json?v='+Date.now());if(!r.ok)return;
   QZ=(await r.json()).map(x=>{let e=null;try{e=x.ex&&x.ex[0]?JSON.parse(x.ex[0].v):null}catch{}
     const title=x.part?`${x.year}${x.cohort?' '+x.cohort:''} ${({'기초의학종합평가':'기종평','임상의학종합평가':'임종평'})[x.subject]||x.subject} ${x.part} ${x.num}번`:`${x.lecture} ${x.num}번`,exT=e?e.t.map(l=>l[0]).join(' '):'',kw=e?.kw||[];
-    return {id:x.id,title,sub:x.part?`${x.subject} · ${x.lecture}`:x.subject,stem:x.stem,exT,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
+    return {id:x.id,title,sub:x.part?`${x.subject} · ${x.lecture}`:x.subject,stem:x.stem,exT,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],vid:x.vid||[],chimg:x.chimg||null,e,
       t:x.stem,lo:[title,x.stem,...(x.choices||[]),exT,...kw].join(' ').toLowerCase()}})}catch(e){}}
 let qcache={q:null,res:null};
 function qzSearch(q){if(qcache.q===q)return qcache.res;const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
@@ -564,7 +564,7 @@ function renderQuestion(a){const x=QZ.find(y=>y.id===a.id);
   const ex=(e.t||[]).map(([s,c])=>esc(s)+(c||[]).filter(n=>src[n-1]).map(n=>`<span class="ct" data-n="${n}">${n}</span>`).join('')).join('<br>');
   const lecs=[...new Map(src.map(s=>[s[0]+'/'+s[1],s])).values()].map(([lid,p])=>{const L=LEC.get(lid);return L?`<a class="dl" href="#/v?${new URLSearchParams({l:lid,p})}"><div>${esc(L.title)} · p.${p}</div><span>${esc(L.prof)} | ${esc(L.sub)}</span></a>`:''}).filter(Boolean);
   app.innerHTML=topBar(a.q||'','all')+`<div class="wrap dpg qpg"><h1 class="dt">${esc(x.title)}</h1><div class="den">${esc(x.sub)}</div>
-   <div class="dsec"><div class="dsh">문제</div><div class="qs">${esc(x.stem)}</div>${x.imgs.length?`<div class="qim">${x.imgs.map(n=>`<img src="${img(n)}" alt="">`).join('')}</div>`:''}<div class="qcs">${chs}</div></div>
+   <div class="dsec"><div class="dsh">문제</div><div class="qs">${esc(x.stem)}</div>${x.vid.length?`<div class="qvid">${x.vid.map(v=>`<a href="${esc(v[1])}" target="_blank" rel="noopener">▶ ${esc(v[0])} 보기</a>`).join('')}</div>`:''}${x.imgs.length?`<div class="qim">${x.imgs.map(n=>`<img src="${img(n)}" alt="">`).join('')}</div>`:''}<div class="qcs">${chs}</div></div>
    <div class="dsec"><div class="dsh">정답 · 해설</div><div class="drow"><b>정답</b><div>${ans}</div></div>
     ${ex?`<div class="drow"><b>해설 <i class="ai">AI</i></b><div>${ex}</div></div>`:''}
     ${e.kw?.length?`<div class="drow"><b>키워드</b><div class="qkw">${e.kw.map(k=>`<a href="#/s?${new URLSearchParams({q:k,t:'all',tab:'all'})}">${esc(k)}</a>`).join('')}</div></div>`:''}</div>
