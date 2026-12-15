@@ -336,8 +336,8 @@ function loadAll(){return loading??=(async()=>{
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩';
 async function loadQZ(){try{const r=await fetch('q/jokbo.json?v='+Date.now());if(!r.ok)return;
   QZ=(await r.json()).map(x=>{let e=null;try{e=x.ex&&x.ex[0]?JSON.parse(x.ex[0].v):null}catch{}
-    const title=`${x.lecture} ${x.num}번`,exT=e?e.t.map(l=>l[0]).join(' '):'',kw=e?.kw||[];
-    return {id:x.id,title,sub:x.subject,stem:x.stem,exT,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
+    const title=x.part?`${x.year} 기종평 ${x.part} ${x.num}번`:`${x.lecture} ${x.num}번`,exT=e?e.t.map(l=>l[0]).join(' '):'',kw=e?.kw||[];
+    return {id:x.id,title,sub:x.part?`${x.subject} · ${x.lecture}`:x.subject,stem:x.stem,exT,ch:x.choices||[],ans:x.answers||[],imgs:x.imgs||[],chimg:x.chimg||null,e,
       t:x.stem,lo:[title,x.stem,...(x.choices||[]),exT,...kw].join(' ').toLowerCase()}})}catch(e){}}
 let qcache={q:null,res:null};
 function qzSearch(q){if(qcache.q===q)return qcache.res;const terms=q.trim().split(/\s+/).filter(Boolean).map(expand),res=[];
