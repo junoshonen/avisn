@@ -567,6 +567,8 @@ function renderQuestion(a){const x=QZ.find(y=>y.id===a.id);
    <div class="dsec"><div class="dsh">문제</div><div class="qs">${esc(x.stem)}</div>${x.vid.length?`<div class="qvid">${x.vid.map(v=>`<a href="${esc(v[1])}" target="_blank" rel="noopener">▶ ${esc(v[0])} 보기</a>`).join('')}</div>`:''}${x.imgs.length?`<div class="qim">${x.imgs.map(n=>`<img src="${img(n)}" alt="">`).join('')}</div>`:''}<div class="qcs">${chs}</div></div>
    <div class="dsec"><div class="dsh">정답 · 해설</div><div class="drow"><b>정답</b><div>${ans}</div></div>
     ${ex?`<div class="drow"><b>해설 <i class="ai">AI</i></b><div>${ex}</div></div>`:''}
+    ${e.tip?.length?`<div class="drow"><b>Tip <i class="ai">AI</i></b><div>${e.tip.map(t=>'• '+esc(t)).join('<br>')}</div></div>`:''}
+    ${e.wr?.length?`<div class="drow"><b>오답 선지 <i class="ai">AI</i></b><div>${e.wr.map(([n,c,w])=>`<b>${CIRC[n-1]||n} ${esc(c)}</b> : ${esc(w)}`).join('<br>')}</div></div>`:''}
     ${e.kw?.length?`<div class="drow"><b>키워드</b><div class="qkw">${e.kw.map(k=>`<a href="#/s?${new URLSearchParams({q:k,t:'all',tab:'all'})}">${esc(k)}</a>`).join('')}</div></div>`:''}</div>
    ${e.dz?.length?`<div class="dsec"><div class="dsh">관련 질환</div>${e.dz.map(([id,ko,en])=>`<a class="dl" href="#/d?id=${encodeURIComponent(id)}"><div>${esc(ko)}${en?' · '+esc(en):''}</div><span></span></a>`).join('')}</div>`:''}
    ${lecs.length?`<div class="dsec"><div class="dsh">관련 강의</div>${lecs.join('')}</div>`:''}
